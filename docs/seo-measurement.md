@@ -30,7 +30,7 @@ Dates use YYYY-MM-DD. Status: received, qualified, won, unqualified or lost. Qua
 
 ## Weekly report
 
-Export Search Console Search results → Pages for the exact reporting date window, Web search type, without extra query/country/device filters unless corresponding lead records are filtered identically. Retain headers `Top pages,Clicks,Impressions`. Include both old www and new apex data in a domain property when available. Confirm canonical selection through URL Inspection; submit https://zyrostyle.com/sitemap.xml.
+Export Search Console Search results → Pages for the exact reporting date window, Web search type, without extra query/country/device filters unless corresponding lead records are filtered identically. Retain headers `Top pages,Clicks,Impressions`. Include both old www and new apex data in a domain property when available. Confirm canonical selection through URL Inspection; submit https://zyrostyle.com/sitemap.xml (the full file address; submitting the home page gives "Sitemap is HTML").
 
 Run:
 

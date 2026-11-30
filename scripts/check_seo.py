@@ -62,6 +62,8 @@ def check():
     assert max(Counter(descriptions).values()) == 1
     sm = ET.parse(ROOT/'sitemap.xml'); ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
     assert {n.text for n in sm.findall('.//s:loc', ns)} == urls
+    for node in sm.findall('.//{http://www.google.com/schemas/sitemap-image/1.1}loc'):
+        assert (ROOT / urlsplit(node.text).path.lstrip('/')).is_file(), ('sitemap image missing', node.text)
     assert not sm.findall('.//s:lastmod', ns), 'Do not use build dates as content modification dates'
     assert f'Sitemap: {BASE}/sitemap.xml' in (ROOT/'robots.txt').read_text()
     print(f'Passed SEO checks on {len(pages)} pages and {len(urls)} sitemap URLs')

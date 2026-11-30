@@ -12,6 +12,7 @@ import json
 import os
 import re
 from datetime import date
+from urllib.parse import urljoin
 
 from photos import ALT, INDUSTRY_PHOTOS, PAGE_PHOTOS
 from clusters_a import SEO_PAGES, SMM_PAGES
@@ -1262,11 +1263,20 @@ def build_404():
 
 
 def build_meta_files():
-    urls = "".join(f"  <url><loc>{canonical(s)}</loc><priority>{p}</priority></url>\n"
+    def images(slug):
+        """Image sitemap entries for the images each built page actually shows."""
+        with open(os.path.join(ROOT, slug, "index.html"), encoding="utf-8") as fh:
+            sources = re.findall(r'<img\b[^>]*?\ssrc="([^"]+)"', fh.read())
+        found = dict.fromkeys(urljoin(canonical(slug), src) for src in sources)
+        return "".join(f"<image:image><image:loc>{esc(u)}</image:loc></image:image>"
+                       for u in found if u.startswith(BASE + "/"))
+
+    urls = "".join(f"  <url><loc>{canonical(s)}</loc><priority>{p}</priority>{images(s)}</url>\n"
                    for s, p in PAGES)
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write('<?xml version="1.0" encoding="UTF-8"?>\n'
-                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls + "</urlset>\n")
+                '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+                'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + urls + "</urlset>\n")
     with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as f:
         f.write(f"User-agent: *\nAllow: /\nDisallow: /build/\nDisallow: /docs/\n\nSitemap: {BASE}/sitemap.xml\n")
     # llms.txt — concise, citable summary for AI crawlers (GEO)
