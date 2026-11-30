@@ -26,7 +26,7 @@ def save_under_budget(image, path):
 def main():
     manifest = {}
     for name, (source, _) in UPLOADED_PHOTOS.items():
-        with Image.open(ROOT / source) as original:
+        with Image.open(ROOT / 'build/originals' / source) as original:
             image = ImageOps.exif_transpose(original).convert('RGB')
             image.thumbnail((1800, 1800), Image.Resampling.LANCZOS)
             width, height = save_under_budget(image, DEST / f'{name}.webp').size

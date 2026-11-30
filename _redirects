@@ -1,0 +1,4 @@
+# Source files are not part of the website (Cloudflare Pages).
+/build/* / 302
+/docs/* / 302
+/scripts/* / 302

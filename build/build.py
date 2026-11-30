@@ -339,6 +339,13 @@ def footer(ctx):
             ("services", "All Services")]
     popular = " · ".join(f'<a href="{ctx.href(slug)}">{esc(label)}</a>' for slug, label in hubs)
     wa = wa_widget() if SITE["whatsapp"] else ""
+    if re.fullmatch(r"G-[A-Z0-9]+", SITE["ga4_measurement_id"]):
+        wa += f"""<div class="consent" role="region" aria-label="Analytics consent" hidden>
+  <p>May we use optional analytics to improve this site? <a href="{ctx.href('privacy-policy')}">Privacy Policy</a></p>
+  <button class="btn btn-dark btn-sm" type="button" data-analytics-consent="grant">Allow</button>
+  <button class="btn btn-line btn-sm" type="button" data-analytics-consent="deny">Decline</button>
+</div>
+"""
     return f"""<footer class="site-footer">
   <div class="wrap">
     <div class="footer-top">
@@ -651,6 +658,7 @@ def enquiry_form(ctx, heading=True):
   <div class="field"><label for="f-service">Services Required *</label><select id="f-service" name="service" required><option value="">Select a service</option>{opts}</select></div>
   <div class="field full"><label for="f-budget">Monthly Marketing Budget (Optional)</label><select id="f-budget" name="budget"><option value="">Prefer not to say</option><option>Under ₹25,000</option><option>₹25,000 – ₹50,000</option><option>₹50,000 – ₹1,00,000</option><option>₹1,00,000 – ₹3,00,000</option><option>Above ₹3,00,000</option></select></div>
   <div class="field full"><label for="f-goals">Tell Us About Your Business Goals *</label><textarea id="f-goals" name="goals" required></textarea></div>
+  <input type="text" name="company_url" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
   <div class="full"><button class="btn btn-dark" type="submit">{submit_label}</button></div>
   <p class="full form-note">{handoff_note}</p>
   <p class="full form-status" id="form-status" role="status" aria-live="polite"></p>
@@ -714,8 +722,8 @@ def build_home():
     # 1 ── HERO: one message and one action over the uploaded film.
     body += f"""<main id="main">
 <section class="home-hero" aria-labelledby="home-title">
-  <video class="home-hero-video" autoplay muted loop playsinline preload="metadata" poster="{ctx.asset('img/home-hero-poster.webp')}" aria-hidden="true" tabindex="-1">
-    <source src="{ctx.asset('video/home-hero.mp4')}" type="video/mp4">
+  <video class="home-hero-video" muted loop playsinline preload="none" poster="{ctx.asset('img/home-hero-poster.webp')}" aria-hidden="true" tabindex="-1">
+    <source data-src="{ctx.asset('video/home-hero.mp4')}" type="video/mp4">
   </video>
   <div class="home-hero-shade" aria-hidden="true"></div>
   <div class="home-hero-content">
@@ -1201,7 +1209,8 @@ def build_contact():
 </section>
 """
     faqs = [
-        ("What happens after I complete the form?", "Review the prefilled message and press Send in WhatsApp or your email app to complete your enquiry. Completing this form alone does not send your details to Zyrostyle."),
+        ("What happens after I complete the form?", "Your enquiry is sent to Zyrostyle and you see a confirmation on the page. If sending fails, you can send it by WhatsApp or email instead."
+         if SITE["form_endpoint"] else "Review the prefilled message and press Send in WhatsApp or your email app to complete your enquiry. Completing this form alone does not send your details to Zyrostyle."),
         ("Is the consultation really free?", "Yes. The initial consultation is free and comes with no obligation. If there is a fit, we follow up with a custom marketing proposal."),
         ("Can we meet in person in Patna?", "Yes. We are happy to meet clients in Patna, and we also work remotely with businesses across Bihar and India."),
     ]
@@ -1219,11 +1228,13 @@ def build_privacy():
     body += '<main id="main">\n'
     body += hero(ctx, "Legal", "Privacy <em>Policy.</em>", "Last updated: " + date.fromisoformat(SITE["privacy_updated"]).strftime("%d %B %Y"), crumbs,
                  ctas=[("Contact Us", "contact", "btn-light")])
+    delivery_note = ("\n<p><strong>Form delivery.</strong> Enquiries sent with our website form pass through our hosting provider and the service we use to receive them.</p>"
+                     if SITE["form_endpoint"] else "")
     body += f"""<section class="section"><div class="wrap prose">
 <h2 class="h-sm">How we handle your information</h2>
 <p><strong>Who we are.</strong> Zyrostyle is a digital marketing agency based in Patna, Bihar, India. This policy explains how we handle personal information submitted through this website.</p>
 <p><strong>Information we collect.</strong> When you submit an enquiry, we collect the details you provide — such as your name, company, website, phone/WhatsApp number, email address, services of interest, budget range and business goals.</p>
-<p><strong>How we use it.</strong> We use this information only to respond to your enquiry, prepare proposals and provide services you request. We do not sell your personal information.</p>
+<p><strong>How we use it.</strong> We use this information only to respond to your enquiry, prepare proposals and provide services you request. We do not sell your personal information.</p>{delivery_note}
 <p><strong>Analytics and cookies.</strong> Our hosting provider supplies aggregate traffic analytics. The website prepares interaction events without including form details, message text or full link URLs. Optional analytics collection requires a configured provider and your analytics consent. If you allow analytics, session storage keeps the landing page and broad acquisition channel so later handoffs can be attributed. A WhatsApp or email handoff does not confirm that an enquiry was sent. You can change analytics consent using the controls below.</p>
 <p><button class="btn btn-dark btn-sm" type="button" data-analytics-consent="grant">Allow optional analytics</button> <button class="btn btn-dark btn-sm" type="button" data-analytics-consent="deny">Decline optional analytics</button></p><p id="analytics-consent-status" role="status" aria-live="polite"></p>
 <p><strong>Data retention and security.</strong> We keep enquiry information only as long as needed for the purposes above and apply reasonable safeguards to protect it, in line with applicable Indian law, including the Digital Personal Data Protection Act, 2023.</p>

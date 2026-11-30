@@ -994,3 +994,15 @@ body.home .nav-links .mega-foot a { color: var(--gold); }
 @media (max-width: 1040px) { .studio-layout { grid-template-columns: 1fr; } .studio-story { max-width: 740px; } .studio-format { padding: 30px; } }
 @media (max-width: 480px) { .studio-format { padding: 20px 16px; } .studio-format-index { min-height: 30px; margin-bottom: 16px; font-size: 9px; } .studio-format h3 { font-size: 30px; } .studio-format p { font-size: 13px; } .studio-cta { font-size: 12px; gap: 12px; } }
 @media (prefers-reduced-motion: reduce) { .studio-format { transition: none; } }
+
+/* Header CTA: .nav-links a would otherwise strip the button's side padding. */
+.nav-links a.nav-cta { padding: 11px 22px; }
+.nav-links a.nav-cta::after { display: none; }
+
+/* Analytics consent (only rendered when a GA4 ID is configured) */
+.consent { position: fixed; z-index: 1200; left: 16px; right: 16px; bottom: 16px; max-width: 520px; padding: 18px 20px;
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center; background: #fff; color: #000; border: 1px solid rgba(0,0,0,.2); }
+.consent[hidden] { display: none; }
+.consent p { flex: 1 1 100%; margin: 0; font-size: 14px; }
+.consent .btn { width: auto; }
+.consent .btn-line { color: #000; border-color: #000; }

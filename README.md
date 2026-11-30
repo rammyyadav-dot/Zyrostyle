@@ -31,6 +31,14 @@ python3 build/build.py
 
 Before launch, fill in the `SITE` block: domain, phone, WhatsApp, address, PIN code, map coordinates, social links and form endpoint. Any field left empty is omitted from both the pages and the structured data.
 
+## Switching on lead capture and analytics
+
+Both are off until configured.
+
+1. **Enquiry form:** in Cloudflare Pages, add a secret `LEAD_WEBHOOK_URL` (a webhook from your CRM, Zapier, Make or Google Apps Script that returns an error status when it fails). Then set `form_endpoint` to `/api/enquiry` in `build/content.py`, rebuild and deploy. Send a test enquiry and confirm it arrives. This works on Cloudflare Pages only.
+2. **GA4:** set `ga4_measurement_id` in `build/content.py` and rebuild. A consent banner appears automatically.
+3. **Local SEO:** set `street`, `postal_code`, `lat`, `lng` and `social` in `build/content.py` and rebuild.
+
 ## Hosting
 
 The output is plain static HTML, CSS and JS, so it works on GitHub Pages, Netlify, Vercel, Cloudflare Pages or any web host. Internal links use clean directory URLs (`/seo-services-patna/`), which need a web server. Opening the files directly with `file://` won't follow those links.
@@ -43,7 +51,7 @@ The output is plain static HTML, CSS and JS, so it works on GitHub Pages, Netlif
 - `assets/js/main.js` handles all motion: hero entrance, rows that slide sideways on scroll, word reveals, moving text bands with velocity skew, parallax and the scroll progress bar. Motion turns off for visitors who set their device to reduce motion.
 - CSS and JS links include a content hash (`?v=…`), so browsers never pair a new page with a cached old stylesheet.
 - Photography combines the original Unsplash library with uploaded replacements; assignments and alt text live in `build/photos.py`.
-- To reprocess uploaded images, install Pillow (`python3 -m pip install Pillow`), run `python3 build/prepare_images.py`, then rebuild. This preserves source files, honors image orientation, strips metadata, and creates WebP variants without upscaling. Commit the generated `assets/img/photos/uploaded.json` along with the images; normal site builds do not require Pillow.
+- To reprocess uploaded images, install Pillow (`python3 -m pip install Pillow`), run `python3 build/prepare_images.py`, then rebuild. Source files live in `build/originals/`. This preserves them, honors image orientation, strips metadata, and creates WebP variants without upscaling. Commit the generated `assets/img/photos/uploaded.json` along with the images; normal site builds do not require Pillow.
 
 ## SEO operations
 
