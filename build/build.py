@@ -298,21 +298,20 @@ def wa_widget():
   <div class="wa-panel" id="wa-panel" role="dialog" aria-modal="false" aria-labelledby="wa-title" hidden>
     <div class="wa-head">
       <span class="wa-avatar" aria-hidden="true">ZS</span>
-      <div><p class="wa-name" id="wa-title">Zyrostyle</p><p class="wa-status"><span class="wa-dot"></span>Replies within minutes</p></div>
+      <div><p class="wa-name" id="wa-title">Zyrostyle</p><p class="wa-status">Chat with our team</p></div>
       <button type="button" class="wa-close" aria-label="Close chat">&times;</button>
     </div>
     <div class="wa-body">
-      <div class="wa-bubble"><p><span aria-hidden="true">👋</span> Hi! Looking to grow your business in <strong>Patna or Bihar</strong>? Our strategists are here to help — ask us anything.</p><span class="wa-time">Just now ✓✓</span></div>
+      <div class="wa-bubble"><p><span aria-hidden="true">👋</span> Hi! Looking to grow your business in <strong>Patna or Bihar</strong>? Our strategists are here to help — ask us anything.</p></div>
       <div class="wa-chips">{chip_html}</div>
     </div>
-    <a class="wa-cta" href="https://wa.me/{SITE['whatsapp']}?text={default}" data-msg="{default}" rel="noopener" target="_blank">
+    <a class="wa-cta" href="https://wa.me/{SITE['whatsapp']}?text={default}" data-msg="{default}" rel="nofollow noopener" target="_blank">
       <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5.1 5.3-1.4A9.9 9.9 0 1 0 12.04 2zm0 18.1c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3a8.2 8.2 0 1 1 7.1 3.9zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4.1c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>
       Chat on WhatsApp</a>
   </div>
   <button type="button" class="wa-fab" aria-expanded="false" aria-controls="wa-panel" aria-label="Chat with Zyrostyle on WhatsApp">
     <svg class="wa-ico" viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5.1 5.3-1.4A9.9 9.9 0 1 0 12.04 2zm0 18.1c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3a8.2 8.2 0 1 1 7.1 3.9zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4.1c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3z"/></svg>
     <span class="wa-x" aria-hidden="true">&times;</span>
-    <span class="wa-badge" aria-hidden="true">1</span>
   </button>
 </div>
 """
@@ -607,7 +606,7 @@ def industries_cards(ctx, limit=None):
     cards = []
     for i, (key, name, short, _long, _pts) in enumerate(INDUSTRIES[:limit]):
         cards.append(f"""<article class="card reveal"><a class="card-media" href="{ctx.href('industries')}#{key}" tabindex="-1">{pic(ctx, INDUSTRY_PHOTOS[key], sizes="(max-width: 640px) 100vw, 33vw")}</a><span class="num">{i+1:02d}</span><h3>{name}</h3><p>{short}</p>
-<a class="link-arrow" href="{ctx.href('industries')}#{key}">Learn more</a></article>""")
+<a class="link-arrow" href="{ctx.href('industries')}#{key}">Marketing for {name}</a></article>""")
     return f'<div class="grid-3">{"".join(cards)}</div>'
 
 
@@ -688,7 +687,7 @@ def route_ctas(slug, body):
     msg = f"Hi Zyrostyle! I'd like a free consultation about {strip_tags(topic).replace('&amp;', '&')}."
     from urllib.parse import quote
     url = f"https://wa.me/{SITE['whatsapp']}?text={quote(msg)}"
-    return _CTA_RE.sub(lambda m: f'<a class="{m.group(1)}" href="{url}" target="_blank" rel="noopener" data-cta="whatsapp">', body)
+    return _CTA_RE.sub(lambda m: f'<a class="{m.group(1)}" href="{url}" target="_blank" rel="nofollow noopener" data-cta="whatsapp">', body)
 
 
 def write(slug, body, priority="0.8"):
@@ -954,7 +953,7 @@ def build_services_hub():
     ]
     body = head(ctx, title, desc, kw, page_schema(ctx, title, desc, crumbs, extra, faqs, page_type="CollectionPage")) + nav(ctx)
     body += '<main id="main">\n'
-    body += hero(ctx, "Digital Marketing Services in Patna", "Digital marketing services in Patna — <em>everything your brand needs to grow.</em>",
+    body += hero(ctx, "Digital Marketing Services in Patna", "Digital marketing services in Patna <em>to grow your brand.</em>",
                  "One growth partner. Six connected marketing capabilities. We connect content, search, creativity and paid media to build a complete digital growth engine for businesses in Patna, Bihar and across India.",
                  crumbs, ctas=[("Get Your Free Consultation", "contact", "btn-light"), ("Explore Industries", "industries", "btn-line")])
     body += f"""<section class="section" aria-labelledby="service-capabilities">
@@ -1021,7 +1020,7 @@ def build_ai_search():
 
 def build_industries():
     ctx = Ctx("industries")
-    title = "Industry Marketing in Patna | Healthcare, Real Estate, Education"
+    title = "Industry Marketing Services in Patna | Zyrostyle"
     desc = ("Digital marketing in Patna for doctors & hospitals, real estate, coaching institutes, schools, "
             "restaurants, retail, travel and B2B brands.")
     kw = ("digital marketing services for doctors in patna, hospital digital marketing services patna, real estate digital marketing agency patna, "
@@ -1031,7 +1030,7 @@ def build_industries():
     body = head(ctx, title, desc, kw, page_schema(ctx, title, desc, crumbs)) + nav(ctx)
     body += '<main id="main">\n'
     body += hero(ctx, "Industries We Serve in Patna &amp; Bihar",
-                 "Every industry has a different audience. <em>Every brand deserves a smarter strategy.</em>",
+                 "Every industry has its own audience. <em>Your strategy should too.</em>",
                  "From hospitals on Bailey Road to coaching institutes on Boring Road and real-estate projects near Saguna More, Zyrostyle builds marketing strategies around how your specific customers search, compare and decide.",
                  crumbs, ctas=[("Discuss Your Industry", "contact", "btn-light"), ("Explore Services", "services", "btn-line")])
     for i, (key, name, short, long, pts) in enumerate(INDUSTRIES):
@@ -1055,7 +1054,7 @@ def build_industries():
 
 def build_areas():
     ctx = Ctx("areas-we-serve")
-    title = "Digital Marketing Agency Serving Patna & Bihar | Areas We Serve"
+    title = "Areas We Serve in Patna & Bihar | Zyrostyle"
     desc = ("Digital marketing across Patna — Boring Road, Kankarbagh, Patliputra Colony, Saguna More — and Bihar "
             "cities like Gaya, Muzaffarpur & Bhagalpur.")
     kw = ("digital marketing company in boring road patna, digital marketing company in kankarbagh patna, digital marketing services in boring canal road, "
@@ -1113,8 +1112,8 @@ def build_areas():
 def build_about():
     ctx = Ctx("about")
     title = "About Zyrostyle | Ram Kumar, CEO & Founder"
-    desc = ("Meet Ram Kumar, CEO & Founder of Zyrostyle, with 15+ years of marketing experience with global brands. "
-            "A team of five MBA graduates connecting sales and marketing from Patna to the world.")
+    desc = ("Meet Ram Kumar, Zyrostyle founder with 15+ years of marketing experience with global brands, "
+            "and a team of five MBA graduates based in Patna.")
     kw = "about zyrostyle, Ram Kumar CEO founder, global sales and marketing, marketing agency patna"
     crumbs = [("Home", ""), ("About", "about")]
     founder = {"@type": "Person", "@id": BASE + "/about/#ram-kumar", "name": "Ram Kumar",
@@ -1172,7 +1171,7 @@ def build_about():
 
 def build_contact():
     ctx = Ctx("contact")
-    title = "Contact Zyrostyle | Free Marketing Consultation in Patna, Bihar"
+    title = "Contact Zyrostyle | Free Consultation in Patna"
     desc = ("Request a free digital marketing, SEO or social media consultation with Zyrostyle in Patna, Bihar. "
             "Get a custom marketing proposal for your business.")
     kw = "contact digital marketing agency patna, free seo consultation patna, digital marketing strategy consultation patna, marketing agency near me patna"
@@ -1186,7 +1185,7 @@ def build_contact():
     if SITE["phone"]:
         rows += f'<dt>Phone</dt><dd><a href="tel:{SITE["phone"].replace(" ", "")}">{SITE["phone"]}</a></dd>'
     if SITE["whatsapp"]:
-        rows += f'<dt>WhatsApp</dt><dd><a href="https://wa.me/{SITE["whatsapp"]}" rel="noopener" target="_blank">Chat with us</a></dd>'
+        rows += f'<dt>WhatsApp</dt><dd><a href="https://wa.me/{SITE["whatsapp"]}" rel="nofollow noopener" target="_blank">Chat with us</a></dd>'
     addr = ", ".join(x for x in [SITE["street"], SITE["locality"], SITE["region"], SITE["postal_code"]] if x)
     rows += f'<dt>Office</dt><dd>{esc(addr)}, India</dd>'
     rows += '<dt>Hours</dt><dd>Monday – Saturday, 10:00 – 19:00</dd>'
@@ -1213,7 +1212,7 @@ def build_contact():
 
 def build_privacy():
     ctx = Ctx("privacy-policy")
-    title = "Privacy Policy | Zyrostyle"
+    title = "Privacy Policy and Data Use | Zyrostyle"
     desc = "How Zyrostyle collects, uses and protects the personal information you share through our website."
     crumbs = [("Home", ""), ("Privacy Policy", "privacy-policy")]
     body = head(ctx, title, desc, "zyrostyle privacy policy", page_schema(ctx, title, desc, crumbs)) + nav(ctx)
@@ -1443,7 +1442,7 @@ HUB_GROUPS = [
 
 def build_hub():
     ctx = Ctx("digital-marketing-patna-guide")
-    title = "Patna Digital Marketing Hub | Agencies, Costs, Courses & Local Guides"
+    title = "Patna Digital Marketing Hub: Costs & Guides"
     desc = "Everything Patna businesses search for in digital marketing — choosing an agency, package costs, lead generation, local services and courses, in one place."
     kw = ", ".join(l["primary"] for l in LANDINGS)
     crumbs = [("Home", ""), ("Patna Hub", "digital-marketing-patna-guide")]
@@ -1466,7 +1465,7 @@ def build_hub():
             else:
                 blurb = {"services": "All Zyrostyle digital marketing services in Patna — SEO, content, social, ads, GEO & AEO.",
                          "areas-we-serve": "Every Patna neighbourhood and Bihar city we serve."}.get(sl, "")
-            cards.append(f'<article class="card service-card reveal"><h3><a href="{ctx.href(sl)}" style="text-decoration:none">{esc(NAMES[sl])}</a></h3><p>{blurb}</p><a class="link-arrow" href="{ctx.href(sl)}">Read more</a></article>')
+            cards.append(f'<article class="card service-card reveal"><h3><a href="{ctx.href(sl)}" style="text-decoration:none">{esc(NAMES[sl])}</a></h3><p>{blurb}</p><a class="link-arrow" href="{ctx.href(sl)}">Read: {esc(NAMES[sl])}</a></article>')
         cls = "warm" if i % 2 else ""
         body += f'<section class="section {cls}"><div class="wrap"><div class="section-head single reveal"><div><span class="label">{i+1:02d}</span><h2 class="h-lg">{gname}</h2></div></div><div class="grid-3">{"".join(cards)}</div></div></section>\n'
     body += mega_marquee()
