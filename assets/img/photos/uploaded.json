@@ -35,8 +35,8 @@
     "small_width": 463
   },
   "team-laptops-top-view": {
-    "width": 1800,
-    "height": 1201,
+    "width": 1602,
+    "height": 1069,
     "small_width": 900
   },
   "local-business-meeting": {
@@ -55,8 +55,8 @@
     "small_width": 900
   },
   "brainstorm-office-loft": {
-    "width": 1800,
-    "height": 1200,
+    "width": 1116,
+    "height": 744,
     "small_width": 900
   },
   "client-success-celebration": {
@@ -70,13 +70,13 @@
     "small_width": 900
   },
   "creative-idea-bulb": {
-    "width": 1800,
-    "height": 1200,
-    "small_width": 900
+    "width": 850,
+    "height": 567,
+    "small_width": 801
   },
   "design-studio-screens": {
-    "width": 1800,
-    "height": 1419,
+    "width": 1440,
+    "height": 1135,
     "small_width": 900
   },
   "digital-marketing-classroom": {
@@ -95,8 +95,8 @@
     "small_width": 900
   },
   "expert-whiteboard-session": {
-    "width": 1800,
-    "height": 1350,
+    "width": 1116,
+    "height": 837,
     "small_width": 900
   },
   "freelancer-laptop-typing": {
@@ -130,8 +130,8 @@
     "small_width": 900
   },
   "open-office-workspace": {
-    "width": 1800,
-    "height": 1200,
+    "width": 1602,
+    "height": 1068,
     "small_width": 900
   },
   "real-estate-home-keys": {
@@ -140,13 +140,13 @@
     "small_width": 900
   },
   "real-estate-modern-home": {
-    "width": 1800,
-    "height": 1200,
+    "width": 1260,
+    "height": 840,
     "small_width": 900
   },
   "restaurant-hospitality-interior": {
-    "width": 1800,
-    "height": 1200,
+    "width": 1260,
+    "height": 840,
     "small_width": 900
   },
   "retail-fashion-store": {
@@ -170,13 +170,13 @@
     "small_width": 900
   },
   "travel-tourism-planning": {
-    "width": 1800,
-    "height": 1422,
+    "width": 990,
+    "height": 782,
     "small_width": 900
   },
   "workshop-group-discussion": {
-    "width": 1800,
-    "height": 1200,
+    "width": 1602,
+    "height": 1068,
     "small_width": 900
   }
 }

@@ -44,6 +44,9 @@ def check():
         assert 'https://www.zyrostyle.com' not in s, file
         assert 'award-winning' not in s.lower(), file
         assert s.count('js/measurement.js') == 1, file
+        if file.name != '404.html':
+            assert 30 <= len(p.title) <= 60, (file, 'title length', len(p.title))
+            assert len(p.meta['description']) <= 155, (file, 'description length')
         titles.append(p.title); descriptions.append(p.meta['description'])
         if file.name != '404.html': urls.add(p.canonical[0])
         for href in p.links:
@@ -53,10 +56,14 @@ def check():
             target = ROOT / unquote(u.path.lstrip('/')) if u.path.startswith('/') or u.netloc else file.parent / unquote(u.path)
             if target.is_dir(): target /= 'index.html'
             assert target.exists(), (file, href)
+    for image in (ROOT/'assets/img/photos').glob('*.webp'):
+        assert image.stat().st_size <= 100_000, (image, 'image over 100 kB')
     assert max(Counter(titles).values()) == 1
     assert max(Counter(descriptions).values()) == 1
     sm = ET.parse(ROOT/'sitemap.xml'); ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
     assert {n.text for n in sm.findall('.//s:loc', ns)} == urls
+    for node in sm.findall('.//{http://www.google.com/schemas/sitemap-image/1.1}loc'):
+        assert (ROOT / urlsplit(node.text).path.lstrip('/')).is_file(), ('sitemap image missing', node.text)
     assert not sm.findall('.//s:lastmod', ns), 'Do not use build dates as content modification dates'
     assert f'Sitemap: {BASE}/sitemap.xml' in (ROOT/'robots.txt').read_text()
     print(f'Passed SEO checks on {len(pages)} pages and {len(urls)} sitemap URLs')

@@ -5,7 +5,7 @@ The original library is from Unsplash (https://unsplash.com/license — free for
 use, no attribution required), downloaded, checked and converted to WebP in
 assets/img/photos/ as <name>.webp (1800px) and <name>-sm.webp (900px).
 Uploaded replacements are declared in UPLOADED_PHOTOS below and prepared with
-python3 build/prepare_images.py. Original uploads stay unchanged in the root.
+python3 build/prepare_images.py. Original uploads stay unchanged in build/originals/.
 """
 
 ALT = {

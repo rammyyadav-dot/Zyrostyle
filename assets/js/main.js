@@ -16,14 +16,21 @@
   if (film && filmToggle) {
     var motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
     function syncFilmControl() { filmToggle.textContent = film.paused ? 'Play video' : 'Pause video'; }
+    var saveData = !!(navigator.connection && navigator.connection.saveData);
+    var smallScreen = window.matchMedia('(max-width: 760px)').matches;
+    function playFilm() {
+      var source = film.querySelector('source[data-src]');
+      if (source) { source.src = source.getAttribute('data-src'); source.removeAttribute('data-src'); film.load(); }
+      film.play().catch(syncFilmControl);
+    }
     function syncMotion() {
-      film.autoplay = !motionPreference.matches;
       filmToggle.hidden = motionPreference.matches;
       if (motionPreference.matches) film.pause();
-      else film.play().catch(function () { syncFilmControl(); });
+      else if (!saveData && !smallScreen) playFilm();
+      else syncFilmControl();
     }
     filmToggle.addEventListener('click', function () {
-      if (film.paused) film.play().catch(syncFilmControl);
+      if (film.paused) playFilm();
       else film.pause();
     });
     film.addEventListener('play', syncFilmControl);
@@ -188,10 +195,8 @@
   // ── Contact form: WhatsApp / email hand-off when no backend endpoint ──
   var form = document.getElementById('enquiry-form');
   if (form) {
-    form.addEventListener('submit', function (ev) {
-      if (form.getAttribute('data-endpoint')) return;
-      ev.preventDefault();
-      if (!form.reportValidity()) return;
+    var sending = false;
+    var handOff = function () {
       var d = new FormData(form);
       var body = [
         'New enquiry from the Zyrostyle website',
@@ -210,6 +215,29 @@
       else if (mail) window.location.href = 'mailto:' + mail + '?subject=' + encodeURIComponent('Marketing consultation request — ' + (d.get('company') || d.get('name') || '')) + '&body=' + encodeURIComponent(body);
       var status = document.getElementById('form-status');
       if (status) status.textContent = 'Your enquiry has not been sent yet. Review the message and press Send in WhatsApp or your email app. If no app opened, use the contact links on this page.';
+    };
+    form.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!form.reportValidity() || sending) return;
+      var endpoint = form.getAttribute('data-endpoint');
+      if (!endpoint) { handOff(); return; }
+      var status = document.getElementById('form-status'), button = form.querySelector('button[type="submit"]');
+      sending = true; button.disabled = true; status.textContent = 'Sending…';
+      fetch(endpoint, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } })
+        .then(function (res) {
+          if (!res.ok) throw new Error('send failed');
+          form.reset(); status.textContent = 'Thank you. Your enquiry has been sent.';
+        })
+        .catch(function () {
+          // A click is needed here: browsers block pop-ups opened after a network request.
+          status.textContent = 'We could not send your enquiry. ';
+          var retry = document.createElement('button');
+          retry.type = 'button'; retry.className = 'btn btn-dark btn-sm';
+          retry.textContent = form.getAttribute('data-whatsapp') ? 'Send it in WhatsApp' : 'Send it by email';
+          retry.addEventListener('click', handOff);
+          status.appendChild(retry);
+        })
+        .then(function () { sending = false; button.disabled = false; });
     });
   }
 

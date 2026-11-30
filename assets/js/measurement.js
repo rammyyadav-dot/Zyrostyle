@@ -42,6 +42,8 @@
   }
   function setConsent(allowed) {
     consent = allowed === true;
+    var banner = document.querySelector('.consent');
+    if (banner) banner.hidden = true;
     try {
       sessionStorage.setItem('zs-analytics-consent', consent ? 'granted' : 'denied');
       if (!consent) sessionStorage.removeItem('zs-attribution');
@@ -62,5 +64,11 @@
     else if (/^mailto:/i.test(href)) track('contact_handoff', 'email', 'link');
     else if (/^tel:/i.test(href)) track('contact_handoff', 'phone', 'link');
   });
-  try { if (sessionStorage.getItem('zs-analytics-consent') === 'granted') setConsent(true); } catch (_) {}
+  var choice = null;
+  try { choice = sessionStorage.getItem('zs-analytics-consent'); } catch (_) {}
+  if (choice === 'granted') setConsent(true);
+  else if (choice !== 'denied') {
+    var banner = document.querySelector('.consent');
+    if (banner) banner.hidden = false;
+  }
 })();

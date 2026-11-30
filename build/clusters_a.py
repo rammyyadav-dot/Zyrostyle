@@ -158,8 +158,8 @@ SEO_PAGES = [
     {
         "slug": "ecommerce-seo-agency-patna", "nav": "E-commerce SEO",
         "primary": "ecommerce seo agency patna",
-        "title": "E-commerce SEO Agency in Patna | Shopify & WooCommerce SEO",
-        "description": "E-commerce SEO agency in Patna for Shopify and WooCommerce. Category and product SEO, product schema and e-commerce content strategy that grow sales.",
+        "title": "E-commerce SEO Agency in Patna | Shopify & Woo",
+        "description": "E-commerce SEO agency in Patna for Shopify and WooCommerce: category and product SEO, product schema and content strategy that grow sales.",
         "keywords": "ecommerce seo agency patna, ecommerce content strategy patna, shopify seo patna, woocommerce seo patna, product page seo patna, online store seo bihar",
         "eyebrow": "E-commerce SEO &amp; Content — Patna", "h1": "Turn your online store into <em>a search-driven sales engine.</em>",
         "lead": "Paid ads get expensive fast. E-commerce SEO and content strategy bring shoppers to your categories and products for free — and keep compounding. We work with Shopify, WooCommerce and custom stores selling across Bihar and India.",
@@ -298,8 +298,8 @@ SMM_PAGES = [
     {
         "slug": "social-media-management-patna", "nav": "Social Media Management",
         "primary": "social media management services patna",
-        "title": "Social Media Management Services in Patna | Handle Manager",
-        "description": "Social media management in Patna: a dedicated handle manager for strategy, posting, replies and reporting across Instagram, Facebook, LinkedIn and YouTube.",
+        "title": "Social Media Management Services in Patna",
+        "description": "Social media management in Patna: a dedicated manager for strategy, posting, replies and reporting on Instagram, Facebook and LinkedIn.",
         "keywords": "social media management services patna, social media handle manager patna, social media manager patna, social media account management patna, smm services patna",
         "eyebrow": "Social Media Management — Patna", "h1": "Your social media, <em>handled.</em>",
         "lead": "Posting consistently, replying fast and keeping every account on-brand takes time you don't have. A dedicated Zyrostyle handle manager runs your accounts end-to-end, so you can focus on your business.",
@@ -323,7 +323,7 @@ SMM_PAGES = [
     {
         "slug": "instagram-marketing-agency-patna", "nav": "Instagram Marketing",
         "primary": "instagram marketing agency patna",
-        "title": "Instagram Marketing Agency in Patna | Grow Followers & Leads",
+        "title": "Instagram Marketing Agency in Patna | Zyrostyle",
         "description": "Instagram marketing agency in Patna: profile strategy, Reels, Stories, collaborations and Instagram ads that turn followers into real customers.",
         "keywords": "instagram marketing agency patna, instagram marketing patna, instagram growth service patna, instagram promotion patna, instagram ads patna",
         "eyebrow": "Instagram Marketing — Patna", "h1": "Make Instagram <em>work for your business.</em>",
@@ -460,7 +460,7 @@ SMM_PAGES = [
         "slug": "youtube-channel-promotion-patna", "nav": "YouTube Promotion",
         "primary": "youtube channel promotion agency patna",
         "title": "YouTube Channel Promotion Agency in Patna | YouTube SEO",
-        "description": "YouTube channel promotion in Patna: YouTube SEO, thumbnails, Shorts strategy and YouTube ads that grow real subscribers and views for brands and creators.",
+        "description": "YouTube channel promotion in Patna: YouTube SEO, thumbnails, Shorts strategy and ads that grow real subscribers and views.",
         "keywords": "youtube channel promotion agency patna, youtube seo patna, youtube marketing patna, youtube ads patna, grow youtube channel patna",
         "eyebrow": "YouTube Channel Growth — Patna", "h1": "Grow a YouTube channel <em>people actually watch.</em>",
         "lead": "YouTube is the second-largest search engine and a powerful trust builder for institutes, clinics, real estate and creators. We grow your channel with search-optimised videos, better packaging and targeted promotion.",
@@ -484,7 +484,7 @@ SMM_PAGES = [
     {
         "slug": "social-media-content-creators-patna", "nav": "Content Creators",
         "primary": "social media content creator patna",
-        "title": "Social Media Content Creator in Patna | Professional Creators",
+        "title": "Social Media Content Creator in Patna | Zyrostyle",
         "description": "Hire professional social media content creators in Patna: photographers, Reel makers, designers and writers who create on-brand content every month.",
         "keywords": "social media content creator patna, professional content creators patna, hire content creator patna, ugc creator patna, content creator for business patna",
         "eyebrow": "Professional Content Creators — Patna", "h1": "Professional creators for <em>your brand's feed.</em>",
