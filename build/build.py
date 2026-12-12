@@ -85,6 +85,11 @@ ADS_WEB_PARENTS = {
     "google-ads-agency-patna", "website-design-seo-patna", "lead-generation-agency-patna",
     "full-service-digital-marketing-firm-patna", "digital-marketing-packages-cost-patna",
 }
+ECOMMERCE_CATALOG_HUB = "ecommerce-catalog-guide"
+with open(os.path.join(ROOT, "build/ecommerce_catalog.json"), encoding="utf-8") as fh:
+    ECOMMERCE_CATALOG = json.load(fh)
+NAMES[ECOMMERCE_CATALOG_HUB] = "E-Commerce Catalog Guide"
+NAMES.update({page["slug"]: page["h1"] for page in ECOMMERCE_CATALOG})
 PAGES = []  # (slug, priority) for the sitemap
 
 
@@ -1016,6 +1021,7 @@ def build_services_hub():
     body += faq_section(faqs, title="Digital marketing services in Patna — <em>FAQs.</em>", cls="")
     body += cta_section(ctx)
     body += creative_marketing_discovery(ctx)
+    body += ecommerce_catalog_discovery(ctx)
     body += "</main>\n" + footer(ctx)
     write("services", body, "0.9")
 
@@ -1146,6 +1152,7 @@ def build_areas():
     body += faq_section(faqs, cls="")
     body += cta_section(ctx)
     body += creative_marketing_discovery(ctx)
+    body += ecommerce_catalog_discovery(ctx)
     body += "</main>\n" + footer(ctx)
     write("areas-we-serve", body, "0.8")
 
@@ -1335,6 +1342,9 @@ def build_meta_files():
     lines += ["", "## Ads and web campaign guides", "",
               f"- [{NAMES[ADS_WEB_HUB]}]({canonical(ADS_WEB_HUB)})"]
     lines += [f"- [{p['h1']}]({canonical(p['slug'])}): {p['tagline']}" for p in ADS_WEB]
+    lines += ["", "## E-commerce catalog guides", "",
+              f"- [{NAMES[ECOMMERCE_CATALOG_HUB]}]({canonical(ECOMMERCE_CATALOG_HUB)})"]
+    lines += [f"- [{p['h1']}]({canonical(p['slug'])}): {p['tagline']}" for p in ECOMMERCE_CATALOG]
     lines += ["", "## Company", "",
               f"- [About]({canonical('about')})", f"- [Industries]({canonical('industries')})",
               f"- [Areas we serve]({canonical('areas-we-serve')})", f"- [Contact]({canonical('contact')})", ""]
@@ -1621,18 +1631,31 @@ def ads_web_discovery(ctx):
 """
 
 
+def ecommerce_catalog_discovery(ctx):
+    return f"""<section class="section tight">
+  <div class="wrap">
+    <h2 class="h-lg">Plan your e-commerce catalog</h2>
+    <ul class="related"><li><a href="{ctx.href(ECOMMERCE_CATALOG_HUB)}">E-Commerce Catalog Guide</a></li></ul>
+  </div>
+</section>
+"""
+
+
 def build_creative_marketing_hub(slug=CREATIVE_MARKETING_HUB, pages=CREATIVE_MARKETING):
     ctx = Ctx(slug)
     title = NAMES[slug] + " | Zyrostyle"
     desc = "Explore strategy, campaign production, social media and digital marketing for businesses in Patna, Bihar and across India."
     if slug == ADS_WEB_HUB:
         desc = "Find practical guides to advertising, website launches, lead generation, creative production and agency scope."
+    if slug == ECOMMERCE_CATALOG_HUB:
+        desc = "Explore marketplace listings, Shopify and other store platforms, product data operations and catalog planning across India."
+    photo = "retail-fashion-store" if slug == ECOMMERCE_CATALOG_HUB else "digital-marketing-performance-data"
     crumbs = [("Home", ""), ("Services", "services"), (NAMES[ctx.slug], ctx.slug)]
     schema = page_schema(ctx, title, desc, crumbs, page_type="CollectionPage")
     body = head(ctx, title, desc, "digital marketing and content guide", schema, placename="India") + nav(ctx)
     body += '<main id="main">\n'
     body += hero(ctx, "Zyrostyle services and guides", esc(NAMES[slug]),
-                 desc, crumbs, photo="digital-marketing-performance-data")
+                 desc, crumbs, photo=photo)
     for i, group in enumerate(dict.fromkeys(p["group"] for p in pages)):
         links = "".join(f'<li><a href="{ctx.href(p["slug"])}">{esc(p["h1"])}</a></li>'
                         for p in pages if p["group"] == group)
@@ -1641,6 +1664,8 @@ def build_creative_marketing_hub(slug=CREATIVE_MARKETING_HUB, pages=CREATIVE_MAR
                  f'<h2 class="h-lg">{esc(group)}</h2><ul class="related">{links}</ul></div></section>\n')
     if slug == CREATIVE_MARKETING_HUB:
         body += ads_web_discovery(ctx)
+    if slug in (CREATIVE_MARKETING_HUB, ADS_WEB_HUB):
+        body += ecommerce_catalog_discovery(ctx)
     body += cta_section(ctx) + "</main>\n" + footer(ctx)
     write(ctx.slug, body, "0.9")
 
@@ -1680,6 +1705,23 @@ def build_creative_marketing_page(page, hub=CREATIVE_MARKETING_HUB, pages=CREATI
                 ["Changes", "Extra work, renewal and cancellation terms", "Rates and notice period"],
             ],
         }, 1)
+    if page.get("catalog_pricing_table"):
+        body += section_html(ctx, {
+            "type": "table", "h2": "What a catalog quote should cover",
+            "head": ["Work item", "What affects the scope"],
+            "rows": [
+                ["Base SKU", "Source data quality, required attributes and number of channels"],
+                ["Variants", "Child SKUs, images and variation mappings"],
+                ["Creative", "Image edits, copywriting and module design"],
+                ["Corrections", "Rejected rows, review rounds and ongoing updates"],
+            ],
+        }, 1)
+    if page.get("sources"):
+        citations = "".join(f'<li><a href="{esc(url)}">{esc(label)}</a></li>'
+                            for label, url in page["sources"])
+        body += f'<section class="section tight"><div class="wrap"><h2 class="h-lg">Platform documentation</h2><ul class="related">{citations}</ul></div></section>\n'
+    if ctx.slug == "ecommerce-website-design-and-marketing":
+        body += ecommerce_catalog_discovery(ctx)
     related = [p["slug"] for p in pages
                if p["slug"] != ctx.slug and p["group"] == page["group"]]
     related = ([parent] if parent else ["services"]) + related[:3]
@@ -1717,5 +1759,8 @@ if __name__ == "__main__":
     build_creative_marketing_hub(ADS_WEB_HUB, ADS_WEB)
     for page in ADS_WEB:
         build_creative_marketing_page(page, ADS_WEB_HUB, ADS_WEB)
+    build_creative_marketing_hub(ECOMMERCE_CATALOG_HUB, ECOMMERCE_CATALOG)
+    for page in ECOMMERCE_CATALOG:
+        build_creative_marketing_page(page, ECOMMERCE_CATALOG_HUB, ECOMMERCE_CATALOG)
     build_meta_files()
     print(f"Built {len(PAGES)} pages + 404, sitemap.xml, robots.txt, llms.txt")
