@@ -66,6 +66,11 @@ for _key, _title, _parent, _pages in CLUSTERS:
         CLUSTER_PAGES.append(_p)
 CHILDREN = {_parent: _pages for _key, _title, _parent, _pages in CLUSTERS}
 NAMES.update({p["slug"]: p["nav"] for p in CLUSTER_PAGES})
+with open(os.path.join(ROOT, "build/bihar_seo.json"), encoding="utf-8") as fh:
+    BIHAR_SEO = json.load(fh)
+BIHAR_SEO_HUB = "bihar-seo-guide"
+NAMES[BIHAR_SEO_HUB] = "Bihar SEO Guide"
+NAMES.update({page["slug"]: page["h1"] for page in BIHAR_SEO})
 PAGES = []  # (slug, priority) for the sitemap
 
 
@@ -179,7 +184,8 @@ def service_schema(name, slug, service_type, desc):
 
 
 # ── LAYOUT ───────────────────────────────────────────────────────────────────
-def head(ctx, title, desc, keywords, schema, robots="index, follow, max-image-preview:large"):
+def head(ctx, title, desc, keywords, schema, robots="index, follow, max-image-preview:large", placename=None):
+    placename = placename or f"{SITE['locality']}, {SITE['region']}, India"
     url = canonical(ctx.slug)
     og_img = BASE + "/assets/img/og-image.png"
     search_links = f"""<link rel="canonical" href="{url}">
@@ -199,9 +205,8 @@ def head(ctx, title, desc, keywords, schema, robots="index, follow, max-image-pr
 <meta name="author" content="{SITE['name']}">
 <meta name="ga4-measurement-id" content="{esc(SITE['ga4_measurement_id'])}">
 {search_links}
-<!-- GEO tags: Patna, Bihar, India -->
 <meta name="geo.region" content="{SITE['region_code']}">
-<meta name="geo.placename" content="{SITE['locality']}, {SITE['region']}, India">
+<meta name="geo.placename" content="{esc(placename)}">
 <meta name="language" content="English">
 <meta name="distribution" content="global">
 <!-- Open Graph / social -->
@@ -238,7 +243,7 @@ MENU_EXTRA = {
     "ads": [("lead-generation-agency-patna", "Lead Generation"), ("full-service-digital-marketing-firm-patna", "Full-Service Marketing"),
             ("digital-marketing-packages-cost-patna", "Packages & Scope")],
 }
-PATNA_MENU = [("digital-marketing-patna-guide", "Patna Hub"), ("areas-we-serve", "All Areas We Serve"),
+PATNA_MENU = [("digital-marketing-patna-guide", "Patna Hub"), (BIHAR_SEO_HUB, NAMES[BIHAR_SEO_HUB]), ("areas-we-serve", "All Areas We Serve"),
               ("digital-marketing-company-boring-road-patna", "Boring Road"), ("digital-marketing-company-kankarbagh-patna", "Kankarbagh"),
               ("digital-marketing-company-saguna-more-patna", "Saguna More"), ("digital-marketing-company-patliputra-colony-patna", "Patliputra Colony"),
               ("digital-marketing-agency-near-me-patna", "Agency Near Me"), ("best-digital-marketing-company-patna", "Best Agency Guide"),
@@ -940,6 +945,8 @@ def build_service(s):
 </section>
 """
     body += cta_section(ctx)
+    if s["slug"] == "seo-services-patna":
+        body += bihar_seo_links(ctx, parent=s["slug"])
     body += "</main>\n" + footer(ctx)
     write(s["slug"], body, "0.9")
 
@@ -1054,6 +1061,7 @@ def build_industries():
   </div>
 </section>
 """
+    body += bihar_seo_links(ctx, parent="industries")
     body += cluster_grid(ctx, "industries", title="Industry marketing <em>in Patna.</em>")
     body += cta_section(ctx, title="Don't see your industry? <em>Let's talk.</em>",
                         text="We work with manufacturers, NGOs, professional firms, automobile dealers, jewellers, interior designers and many more. Tell us about your market and we'll build a strategy around it.")
@@ -1111,6 +1119,7 @@ def build_areas():
         ("Can you help my business rank in a specific Patna locality?", "Yes. Through Google Business Profile optimisation, locality-relevant content, local citations and review strategy, we help businesses improve visibility for searches in specific areas such as Boring Road, Kankarbagh or Patliputra Colony."),
         ("Do you create Hindi and Hinglish content for Bihar audiences?", "Yes. We create English, Hindi and Hinglish content depending on how your audience searches and engages."),
     ]
+    body += bihar_seo_links(ctx, parent="areas-we-serve")
     body += cluster_grid(ctx, "areas-we-serve", title="Neighbourhood <em>guides.</em>")
     body += faq_section(faqs, cls="")
     body += cta_section(ctx)
@@ -1295,6 +1304,8 @@ def build_meta_files():
     for key, title, parent, pages in CLUSTERS:
         lines += ["", f"## {strip_tags(title).replace('&amp;', '&')}", ""]
         lines += [f"- [{p['nav']}]({canonical(p['slug'])}): {p['description']}" for p in pages]
+    lines += ["", "## Bihar SEO", "", f"- [{NAMES[BIHAR_SEO_HUB]}]({canonical(BIHAR_SEO_HUB)})"]
+    lines += [f"- [{p['h1']}]({canonical(p['slug'])}): {p['tagline']}" for p in BIHAR_SEO]
     lines += ["", "## Company", "",
               f"- [About]({canonical('about')})", f"- [Industries]({canonical('industries')})",
               f"- [Areas we serve]({canonical('areas-we-serve')})", f"- [Contact]({canonical('contact')})", ""]
@@ -1495,6 +1506,69 @@ def build_hub():
     write("digital-marketing-patna-guide", body, "0.8")
 
 
+def bihar_seo_links(ctx, parent=None, group=None, title="More SEO resources"):
+    pages = [p for p in BIHAR_SEO
+             if p["slug"] != ctx.slug and (parent is None or p["parent"] == parent)
+             and (group is None or p["group"] == group)]
+    if ctx.slug != BIHAR_SEO_HUB:
+        pages = pages[:6]
+    links = "".join(f'<li><a href="{ctx.href(p["slug"])}">{esc(p["h1"])}</a></li>' for p in pages)
+    if ctx.slug != BIHAR_SEO_HUB:
+        links += f'<li><a href="{ctx.href(BIHAR_SEO_HUB)}">{NAMES[BIHAR_SEO_HUB]}</a></li>'
+    return (f'<section class="section tight"><div class="wrap">'
+            f'<h2 class="h-lg">{esc(title)}</h2><ul class="related">{links}</ul></div></section>\n')
+
+
+def build_bihar_seo_hub():
+    ctx = Ctx(BIHAR_SEO_HUB)
+    title = "Bihar SEO Guide for Businesses | Zyrostyle"
+    desc = "Explore SEO services, city guides, industry playbooks and practical search marketing advice for businesses in Patna and across Bihar."
+    crumbs = [("Home", ""), (NAMES[BIHAR_SEO_HUB], BIHAR_SEO_HUB)]
+    schema = page_schema(ctx, title, desc, crumbs, page_type="CollectionPage")
+    body = head(ctx, title, desc, "Bihar SEO guide", schema, placename="Bihar, India") + nav(ctx)
+    body += '<main id="main">\n'
+    body += hero(ctx, "Search marketing in Bihar", "Bihar SEO Guide", desc, crumbs,
+                 ctas=[("Explore SEO Services", "seo-services-patna", "btn-light"),
+                       ("See Areas We Serve", "areas-we-serve", "btn-line")])
+    for group in dict.fromkeys(p["group"] for p in BIHAR_SEO):
+        body += bihar_seo_links(ctx, group=group, title=group)
+    body += "</main>\n" + footer(ctx)
+    write(ctx.slug, body)
+
+
+def build_bihar_seo_page(page):
+    ctx = Ctx(page["slug"])
+    parent = page["parent"]
+    title = page["title"]
+    desc = page["tagline"]
+    crumbs = [("Home", ""), (NAMES[parent], parent), (page["h1"], ctx.slug)]
+    city = page["city"]
+    is_service = page["id"] <= 68 and page["id"] not in (4, 6, 46)
+    if is_service:
+        extra = service_schema(page["h1"], ctx.slug, "Search engine optimisation", desc)
+        if city:
+            extra["areaServed"] = {"@type": "City", "name": city,
+                                   "containedInPlace": {"@type": "State", "name": "Bihar"}}
+    else:
+        extra = {"@type": "Article", "@id": canonical(ctx.slug) + "#article",
+                 "headline": page["h1"], "description": desc,
+                 "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID},
+                 "mainEntityOfPage": canonical(ctx.slug)}
+    placename = f"{city}, Bihar, India" if city else ("Bihar, India" if "Bihar" in title else None)
+    body = head(ctx, title, desc, page["primary"], page_schema(ctx, title, desc, crumbs, [extra]),
+                placename=placename) + nav(ctx)
+    body += '<main id="main">\n'
+    body += hero(ctx, esc(page["group"]), esc(page["h1"]), esc(desc), crumbs,
+                 ctas=[("Discuss Your SEO Needs", "contact", "btn-light"),
+                       ("Browse Bihar SEO Topics", BIHAR_SEO_HUB, "btn-line")])
+    body += section_html(ctx, {"type": "prose", "h2": "What to focus on",
+                               "paras": [esc(page["copy"])]}, 0)
+    body += bihar_seo_links(ctx, group=page["group"])
+    body += cta_section(ctx, title="Discuss your <em>SEO priorities.</em>",
+                        text="Tell us which customers you want to reach and what you want them to do after they find you.")
+    body += "</main>\n" + footer(ctx)
+    write(ctx.slug, body)
+
 if __name__ == "__main__":
     build_home()
     build_services_hub()
@@ -1506,6 +1580,9 @@ if __name__ == "__main__":
     for cp in CLUSTER_PAGES:
         build_landing(cp)
     build_hub()
+    build_bihar_seo_hub()
+    for page in BIHAR_SEO:
+        build_bihar_seo_page(page)
     build_industries()
     build_areas()
     build_about()
