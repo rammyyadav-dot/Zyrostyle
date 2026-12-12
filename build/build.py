@@ -15,6 +15,7 @@ from datetime import date
 from urllib.parse import urljoin
 
 from photos import ALT, INDUSTRY_PHOTOS, PAGE_PHOTOS
+from priority_pages import PRIORITY_PAGES
 from clusters_a import SEO_PAGES, SMM_PAGES
 from clusters_b import CREATION_PAGES, NICHE_PAGES, STRATEGY_PAGES
 from landing_content import COURSE, COURSE_MODULES, LANDINGS, PACKAGES
@@ -885,6 +886,7 @@ def build_home():
   </div>
 </section>
 """
+    body += priority_page_section(ctx)
     body += "</main>\n" + footer(ctx)
     write("", body, "1.0")
 
@@ -1022,6 +1024,7 @@ def build_services_hub():
     body += cta_section(ctx)
     body += creative_marketing_discovery(ctx)
     body += ecommerce_catalog_discovery(ctx)
+    body += priority_page_section(ctx)
     body += "</main>\n" + footer(ctx)
     write("services", body, "0.9")
 
@@ -1213,6 +1216,7 @@ def build_about():
 """
     body += cta_section(ctx, title="Local ambition. <em>Global possibilities.</em>",
                         text="Tell us where your business is today and where you want to go. Let’s build a sales and marketing strategy around your next chapter.")
+    body += priority_page_section(ctx)
     body += "</main>\n" + footer(ctx)
     write("about", body, "0.7")
 
@@ -1430,6 +1434,18 @@ def section_html(ctx, sec, idx):
     raise ValueError(t)
 
 
+def priority_page_section(ctx):
+    if ctx.slug not in PRIORITY_PAGES:
+        return ""
+    title, cards, routes = PRIORITY_PAGES[ctx.slug]
+    section = section_html(ctx, {"type": "cards", "h2": esc(title),
+                                 "cards": [(esc(h), esc(p)) for h, p in cards]}, 0)
+    links = "".join(f'<li><a href="{ctx.href(route)}">{esc(NAMES[route])}</a></li>'
+                    for route in routes)
+    return (section + f'<section class="section tight"><div class="wrap">'
+            f'<h2 class="h-lg">Related services and guides</h2><ul class="related">{links}</ul></div></section>\n')
+
+
 def landing_schema_extra(l):
     url = canonical(l["slug"])
     kind = l.get("schema")
@@ -1496,6 +1512,7 @@ def build_landing(l):
     body += cta_section(ctx)
     if ctx.slug in ADS_WEB_PARENTS:
         body += ads_web_discovery(ctx)
+    body += priority_page_section(ctx)
     body += "</main>\n" + footer(ctx)
     write(l["slug"], body, "0.8")
 
