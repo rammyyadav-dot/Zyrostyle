@@ -71,6 +71,11 @@ with open(os.path.join(ROOT, "build/bihar_seo.json"), encoding="utf-8") as fh:
 BIHAR_SEO_HUB = "bihar-seo-guide"
 NAMES[BIHAR_SEO_HUB] = "Bihar SEO Guide"
 NAMES.update({page["slug"]: page["h1"] for page in BIHAR_SEO})
+CREATIVE_MARKETING_HUB = "digital-marketing-content-guide"
+with open(os.path.join(ROOT, "build/creative_marketing.json"), encoding="utf-8") as fh:
+    CREATIVE_MARKETING = json.load(fh)
+NAMES[CREATIVE_MARKETING_HUB] = "Digital Marketing & Content Guide"
+NAMES.update({page["slug"]: page["h1"] for page in CREATIVE_MARKETING})
 PAGES = []  # (slug, priority) for the sitemap
 
 
@@ -947,6 +952,10 @@ def build_service(s):
     body += cta_section(ctx)
     if s["slug"] == "seo-services-patna":
         body += bihar_seo_links(ctx, parent=s["slug"])
+    if s["slug"] in ("content-strategy-patna", "content-creation-services-patna",
+                         "content-marketing-services-patna", "social-media-marketing-patna",
+                         "digital-marketing-agency-patna"):
+        body += creative_marketing_discovery(ctx)
     body += "</main>\n" + footer(ctx)
     write(s["slug"], body, "0.9")
 
@@ -995,6 +1004,7 @@ def build_services_hub():
     body += why_section("warm")
     body += faq_section(faqs, title="Digital marketing services in Patna — <em>FAQs.</em>", cls="")
     body += cta_section(ctx)
+    body += creative_marketing_discovery(ctx)
     body += "</main>\n" + footer(ctx)
     write("services", body, "0.9")
 
@@ -1065,6 +1075,7 @@ def build_industries():
     body += cluster_grid(ctx, "industries", title="Industry marketing <em>in Patna.</em>")
     body += cta_section(ctx, title="Don't see your industry? <em>Let's talk.</em>",
                         text="We work with manufacturers, NGOs, professional firms, automobile dealers, jewellers, interior designers and many more. Tell us about your market and we'll build a strategy around it.")
+    body += creative_marketing_discovery(ctx)
     body += "</main>\n" + footer(ctx)
     write("industries", body, "0.8")
 
@@ -1123,6 +1134,7 @@ def build_areas():
     body += cluster_grid(ctx, "areas-we-serve", title="Neighbourhood <em>guides.</em>")
     body += faq_section(faqs, cls="")
     body += cta_section(ctx)
+    body += creative_marketing_discovery(ctx)
     body += "</main>\n" + footer(ctx)
     write("areas-we-serve", body, "0.8")
 
@@ -1306,6 +1318,9 @@ def build_meta_files():
         lines += [f"- [{p['nav']}]({canonical(p['slug'])}): {p['description']}" for p in pages]
     lines += ["", "## Bihar SEO", "", f"- [{NAMES[BIHAR_SEO_HUB]}]({canonical(BIHAR_SEO_HUB)})"]
     lines += [f"- [{p['h1']}]({canonical(p['slug'])}): {p['tagline']}" for p in BIHAR_SEO]
+    lines += ["", "## Digital marketing and content", "",
+              f"- [{NAMES[CREATIVE_MARKETING_HUB]}]({canonical(CREATIVE_MARKETING_HUB)})"]
+    lines += [f"- [{p['h1']}]({canonical(p['slug'])}): {p['tagline']}" for p in CREATIVE_MARKETING]
     lines += ["", "## Company", "",
               f"- [About]({canonical('about')})", f"- [Industries]({canonical('industries')})",
               f"- [Areas we serve]({canonical('areas-we-serve')})", f"- [Contact]({canonical('contact')})", ""]
@@ -1502,6 +1517,7 @@ def build_hub():
         body += f'<section class="section {cls}"><div class="wrap"><div class="section-head single reveal"><div><span class="label">{i+1:02d}</span><h2 class="h-lg">{gname}</h2></div></div><div class="grid-3">{"".join(cards)}</div></div></section>\n'
     body += mega_marquee()
     body += cta_section(ctx)
+    body += creative_marketing_discovery(ctx)
     body += "</main>\n" + footer(ctx)
     write("digital-marketing-patna-guide", body, "0.8")
 
@@ -1569,6 +1585,70 @@ def build_bihar_seo_page(page):
     body += "</main>\n" + footer(ctx)
     write(ctx.slug, body)
 
+def creative_marketing_discovery(ctx):
+    return f"""<section class="section tight">
+  <div class="wrap">
+    <h2 class="h-lg">Explore digital marketing and content</h2>
+    <ul class="related"><li><a href="{ctx.href(CREATIVE_MARKETING_HUB)}">Digital Marketing &amp; Content Guide</a></li></ul>
+  </div>
+</section>
+"""
+
+
+def build_creative_marketing_hub():
+    ctx = Ctx(CREATIVE_MARKETING_HUB)
+    title = "Digital Marketing & Content Guide | Zyrostyle"
+    desc = "Explore strategy, campaign production, social media and digital marketing for businesses in Patna, Bihar and across India."
+    crumbs = [("Home", ""), ("Services", "services"), (NAMES[ctx.slug], ctx.slug)]
+    schema = page_schema(ctx, title, desc, crumbs, page_type="CollectionPage")
+    body = head(ctx, title, desc, "digital marketing and content guide", schema, placename="India") + nav(ctx)
+    body += '<main id="main">\n'
+    body += hero(ctx, "Zyrostyle services and guides", "Digital Marketing &amp; Content Guide",
+                 desc, crumbs, photo="digital-marketing-performance-data")
+    for i, group in enumerate(dict.fromkeys(p["group"] for p in CREATIVE_MARKETING)):
+        links = "".join(f'<li><a href="{ctx.href(p["slug"])}">{esc(p["h1"])}</a></li>'
+                        for p in CREATIVE_MARKETING if p["group"] == group)
+        tone = " warm" if i % 2 else ""
+        body += (f'<section class="section tight{tone}"><div class="wrap">'
+                 f'<h2 class="h-lg">{esc(group)}</h2><ul class="related">{links}</ul></div></section>\n')
+    body += cta_section(ctx) + "</main>\n" + footer(ctx)
+    write(ctx.slug, body, "0.9")
+
+
+def build_creative_marketing_page(page):
+    ctx = Ctx(page["slug"])
+    parent = page["parent"]
+    title, desc = page["title"], page["tagline"]
+    crumbs = [("Home", ""), (NAMES[CREATIVE_MARKETING_HUB], CREATIVE_MARKETING_HUB),
+              (page["h1"], ctx.slug)]
+    if page["service"]:
+        extra = service_schema(page["h1"], ctx.slug, page["group"], desc)
+        extra["areaServed"] = {"@type": "Country" if page["place"] == "India" else "Place",
+                               "name": page["place"]}
+    else:
+        extra = {"@type": "Article", "@id": canonical(ctx.slug) + "#article",
+                 "headline": page["h1"], "description": desc,
+                 "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID},
+                 "mainEntityOfPage": canonical(ctx.slug)}
+    schema = page_schema(ctx, title, desc, crumbs, [extra])
+    body = head(ctx, title, desc, page["primary"], schema, placename=page["place"]) + nav(ctx)
+    body += '<main id="main">\n'
+    body += hero(ctx, esc(page["group"]), esc(page["h1"]), esc(desc), crumbs, photo=page["photo"],
+                 ctas=[("Discuss Your Project", "contact", "btn-light"),
+                       ("Explore the Marketing Guide", CREATIVE_MARKETING_HUB, "btn-line")])
+    body += section_html(ctx, {"type": "prose", "h2": "What to focus on",
+                               "paras": [esc(page["copy"])]}, 0)
+    related = [p["slug"] for p in CREATIVE_MARKETING
+               if p["slug"] != ctx.slug and p["group"] == page["group"]]
+    related = ([parent] if parent else ["services"]) + related[:3]
+    links = "".join(f'<li><a href="{ctx.href(slug)}">{esc(NAMES[slug])}</a></li>' for slug in related)
+    body += f'<section class="section tight"><div class="wrap"><h2 class="h-lg">Related services and guides</h2><ul class="related">{links}</ul></div></section>\n'
+    body += cta_section(ctx, title="Plan your next <em>marketing project.</em>",
+                        text="Tell us who you need to reach, what you want them to do and what you already have in place.")
+    body += "</main>\n" + footer(ctx)
+    write(ctx.slug, body)
+
+
 if __name__ == "__main__":
     build_home()
     build_services_hub()
@@ -1589,5 +1669,8 @@ if __name__ == "__main__":
     build_contact()
     build_privacy()
     build_404()
+    build_creative_marketing_hub()
+    for page in CREATIVE_MARKETING:
+        build_creative_marketing_page(page)
     build_meta_files()
     print(f"Built {len(PAGES)} pages + 404, sitemap.xml, robots.txt, llms.txt")
