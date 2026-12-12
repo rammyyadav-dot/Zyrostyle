@@ -40,6 +40,7 @@ def check():
             assert not p.canonical and not p.json and 'noindex' in p.meta['robots'], file
         else:
             assert p.canonical == [BASE + '/' + slug] and p.json, file
+            assert 'noindex' not in p.meta.get('robots', '').lower(), file
         assert p.h1 == 1 and p.title and p.meta.get('description'), file
         assert 'https://www.zyrostyle.com' not in s, file
         assert 'award-winning' not in s.lower(), file
@@ -51,6 +52,8 @@ def check():
         if file.name != '404.html': urls.add(p.canonical[0])
         for href in p.links:
             u = urlsplit(href)
+            if u.hostname in ('zyrostyle.com', 'www.zyrostyle.com'):
+                assert u.hostname == 'zyrostyle.com' and u.scheme != 'http', (file, href)
             if u.netloc and u.hostname != 'zyrostyle.com' or u.scheme and u.scheme not in ('http', 'https'): continue
             if not u.path: continue
             target = ROOT / unquote(u.path.lstrip('/')) if u.path.startswith('/') or u.netloc else file.parent / unquote(u.path)
@@ -61,7 +64,8 @@ def check():
     assert max(Counter(titles).values()) == 1
     assert max(Counter(descriptions).values()) == 1
     sm = ET.parse(ROOT/'sitemap.xml'); ns = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
-    assert {n.text for n in sm.findall('.//s:loc', ns)} == urls
+    locations = [n.text for n in sm.findall('.//s:loc', ns)]
+    assert len(locations) == len(urls) and set(locations) == urls
     for node in sm.findall('.//{http://www.google.com/schemas/sitemap-image/1.1}loc'):
         assert (ROOT / urlsplit(node.text).path.lstrip('/')).is_file(), ('sitemap image missing', node.text)
     assert not sm.findall('.//s:lastmod', ns), 'Do not use build dates as content modification dates'
