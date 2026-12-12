@@ -91,6 +91,11 @@ with open(os.path.join(ROOT, "build/ecommerce_catalog.json"), encoding="utf-8") 
     ECOMMERCE_CATALOG = json.load(fh)
 NAMES[ECOMMERCE_CATALOG_HUB] = "E-Commerce Catalog Guide"
 NAMES.update({page["slug"]: page["h1"] for page in ECOMMERCE_CATALOG})
+PATNA_CAMPAIGNS_HUB = "patna-bihar-marketing-playbooks"
+with open(os.path.join(ROOT, "build/patna_marketing.json"), encoding="utf-8") as fh:
+    PATNA_CAMPAIGNS = json.load(fh)
+NAMES[PATNA_CAMPAIGNS_HUB] = "Patna & Bihar Marketing Playbooks"
+NAMES.update({page["slug"]: page["h1"] for page in PATNA_CAMPAIGNS})
 PAGES = []  # (slug, priority) for the sitemap
 
 
@@ -1025,6 +1030,7 @@ def build_services_hub():
     body += creative_marketing_discovery(ctx)
     body += ecommerce_catalog_discovery(ctx)
     body += priority_page_section(ctx)
+    body += patna_campaigns_discovery(ctx)
     body += "</main>\n" + footer(ctx)
     write("services", body, "0.9")
 
@@ -1096,6 +1102,7 @@ def build_industries():
     body += cta_section(ctx, title="Don't see your industry? <em>Let's talk.</em>",
                         text="We work with manufacturers, NGOs, professional firms, automobile dealers, jewellers, interior designers and many more. Tell us about your market and we'll build a strategy around it.")
     body += creative_marketing_discovery(ctx)
+    body += patna_campaigns_discovery(ctx)
     body += "</main>\n" + footer(ctx)
     write("industries", body, "0.8")
 
@@ -1156,6 +1163,7 @@ def build_areas():
     body += cta_section(ctx)
     body += creative_marketing_discovery(ctx)
     body += ecommerce_catalog_discovery(ctx)
+    body += patna_campaigns_discovery(ctx)
     body += "</main>\n" + footer(ctx)
     write("areas-we-serve", body, "0.8")
 
@@ -1349,6 +1357,9 @@ def build_meta_files():
     lines += ["", "## E-commerce catalog guides", "",
               f"- [{NAMES[ECOMMERCE_CATALOG_HUB]}]({canonical(ECOMMERCE_CATALOG_HUB)})"]
     lines += [f"- [{p['h1']}]({canonical(p['slug'])}): {p['tagline']}" for p in ECOMMERCE_CATALOG]
+    lines += ["", "## Patna and Bihar campaign playbooks", "",
+              f"- [{NAMES[PATNA_CAMPAIGNS_HUB]}]({canonical(PATNA_CAMPAIGNS_HUB)})"]
+    lines += [f"- [{p['h1']}]({canonical(p['slug'])}): {p['tagline']}" for p in PATNA_CAMPAIGNS]
     lines += ["", "## Company", "",
               f"- [About]({canonical('about')})", f"- [Industries]({canonical('industries')})",
               f"- [Areas we serve]({canonical('areas-we-serve')})", f"- [Contact]({canonical('contact')})", ""]
@@ -1561,6 +1572,7 @@ def build_hub():
     body += mega_marquee()
     body += cta_section(ctx)
     body += creative_marketing_discovery(ctx)
+    body += patna_campaigns_discovery(ctx)
     body += "</main>\n" + footer(ctx)
     write("digital-marketing-patna-guide", body, "0.8")
 
@@ -1658,6 +1670,16 @@ def ecommerce_catalog_discovery(ctx):
 """
 
 
+def patna_campaigns_discovery(ctx):
+    return f"""<section class="section tight">
+  <div class="wrap">
+    <h2 class="h-lg">Plan a campaign in Patna or Bihar</h2>
+    <ul class="related"><li><a href="{ctx.href(PATNA_CAMPAIGNS_HUB)}">Patna &amp; Bihar Marketing Playbooks</a></li></ul>
+  </div>
+</section>
+"""
+
+
 def build_creative_marketing_hub(slug=CREATIVE_MARKETING_HUB, pages=CREATIVE_MARKETING):
     ctx = Ctx(slug)
     title = NAMES[slug] + " | Zyrostyle"
@@ -1666,10 +1688,14 @@ def build_creative_marketing_hub(slug=CREATIVE_MARKETING_HUB, pages=CREATIVE_MAR
         desc = "Find practical guides to advertising, website launches, lead generation, creative production and agency scope."
     if slug == ECOMMERCE_CATALOG_HUB:
         desc = "Explore marketplace listings, Shopify and other store platforms, product data operations and catalog planning across India."
+    if slug == PATNA_CAMPAIGNS_HUB:
+        desc = "Explore practical campaign plans for Patna and Bihar, from local advertising and creative production to industry lead generation and buyer guides."
     photo = "retail-fashion-store" if slug == ECOMMERCE_CATALOG_HUB else "digital-marketing-performance-data"
     crumbs = [("Home", ""), ("Services", "services"), (NAMES[ctx.slug], ctx.slug)]
     schema = page_schema(ctx, title, desc, crumbs, page_type="CollectionPage")
-    body = head(ctx, title, desc, "digital marketing and content guide", schema, placename="India") + nav(ctx)
+    market = "Bihar, India" if slug == PATNA_CAMPAIGNS_HUB else "India"
+    keyword = "Patna and Bihar marketing playbooks" if slug == PATNA_CAMPAIGNS_HUB else "digital marketing and content guide"
+    body = head(ctx, title, desc, keyword, schema, placename=market) + nav(ctx)
     body += '<main id="main">\n'
     body += hero(ctx, "Zyrostyle services and guides", esc(NAMES[slug]),
                  desc, crumbs, photo=photo)
@@ -1779,5 +1805,8 @@ if __name__ == "__main__":
     build_creative_marketing_hub(ECOMMERCE_CATALOG_HUB, ECOMMERCE_CATALOG)
     for page in ECOMMERCE_CATALOG:
         build_creative_marketing_page(page, ECOMMERCE_CATALOG_HUB, ECOMMERCE_CATALOG)
+    build_creative_marketing_hub(PATNA_CAMPAIGNS_HUB, PATNA_CAMPAIGNS)
+    for page in PATNA_CAMPAIGNS:
+        build_creative_marketing_page(page, PATNA_CAMPAIGNS_HUB, PATNA_CAMPAIGNS)
     build_meta_files()
     print(f"Built {len(PAGES)} pages + 404, sitemap.xml, robots.txt, llms.txt")
