@@ -76,6 +76,15 @@ with open(os.path.join(ROOT, "build/creative_marketing.json"), encoding="utf-8")
     CREATIVE_MARKETING = json.load(fh)
 NAMES[CREATIVE_MARKETING_HUB] = "Digital Marketing & Content Guide"
 NAMES.update({page["slug"]: page["h1"] for page in CREATIVE_MARKETING})
+ADS_WEB_HUB = "ads-web-campaign-guides"
+with open(os.path.join(ROOT, "build/ads_web.json"), encoding="utf-8") as fh:
+    ADS_WEB = json.load(fh)
+NAMES[ADS_WEB_HUB] = "Ads & Web Campaign Guides"
+NAMES.update({page["slug"]: page["h1"] for page in ADS_WEB})
+ADS_WEB_PARENTS = {
+    "google-ads-agency-patna", "website-design-seo-patna", "lead-generation-agency-patna",
+    "full-service-digital-marketing-firm-patna", "digital-marketing-packages-cost-patna",
+}
 PAGES = []  # (slug, priority) for the sitemap
 
 
@@ -956,6 +965,8 @@ def build_service(s):
                          "content-marketing-services-patna", "social-media-marketing-patna",
                          "digital-marketing-agency-patna"):
         body += creative_marketing_discovery(ctx)
+    if ctx.slug in ADS_WEB_PARENTS:
+        body += ads_web_discovery(ctx)
     body += "</main>\n" + footer(ctx)
     write(s["slug"], body, "0.9")
 
@@ -1321,6 +1332,9 @@ def build_meta_files():
     lines += ["", "## Digital marketing and content", "",
               f"- [{NAMES[CREATIVE_MARKETING_HUB]}]({canonical(CREATIVE_MARKETING_HUB)})"]
     lines += [f"- [{p['h1']}]({canonical(p['slug'])}): {p['tagline']}" for p in CREATIVE_MARKETING]
+    lines += ["", "## Ads and web campaign guides", "",
+              f"- [{NAMES[ADS_WEB_HUB]}]({canonical(ADS_WEB_HUB)})"]
+    lines += [f"- [{p['h1']}]({canonical(p['slug'])}): {p['tagline']}" for p in ADS_WEB]
     lines += ["", "## Company", "",
               f"- [About]({canonical('about')})", f"- [Industries]({canonical('industries')})",
               f"- [Areas we serve]({canonical('areas-we-serve')})", f"- [Contact]({canonical('contact')})", ""]
@@ -1470,6 +1484,8 @@ def build_landing(l):
         rel += f'<li><a href="{ctx.href("digital-marketing-patna-guide")}">All Patna Guides</a></li>'
     body += f'<section class="section tight"><div class="wrap"><span class="label reveal">Related</span><ul class="related reveal">{rel}</ul></div></section>\n'
     body += cta_section(ctx)
+    if ctx.slug in ADS_WEB_PARENTS:
+        body += ads_web_discovery(ctx)
     body += "</main>\n" + footer(ctx)
     write(l["slug"], body, "0.8")
 
@@ -1595,31 +1611,45 @@ def creative_marketing_discovery(ctx):
 """
 
 
-def build_creative_marketing_hub():
-    ctx = Ctx(CREATIVE_MARKETING_HUB)
-    title = "Digital Marketing & Content Guide | Zyrostyle"
+def ads_web_discovery(ctx):
+    return f"""<section class="section tight">
+  <div class="wrap">
+    <h2 class="h-lg">Plan your ads and website work</h2>
+    <ul class="related"><li><a href="{ctx.href(ADS_WEB_HUB)}">Ads &amp; Web Campaign Guides</a></li></ul>
+  </div>
+</section>
+"""
+
+
+def build_creative_marketing_hub(slug=CREATIVE_MARKETING_HUB, pages=CREATIVE_MARKETING):
+    ctx = Ctx(slug)
+    title = NAMES[slug] + " | Zyrostyle"
     desc = "Explore strategy, campaign production, social media and digital marketing for businesses in Patna, Bihar and across India."
+    if slug == ADS_WEB_HUB:
+        desc = "Find practical guides to advertising, website launches, lead generation, creative production and agency scope."
     crumbs = [("Home", ""), ("Services", "services"), (NAMES[ctx.slug], ctx.slug)]
     schema = page_schema(ctx, title, desc, crumbs, page_type="CollectionPage")
     body = head(ctx, title, desc, "digital marketing and content guide", schema, placename="India") + nav(ctx)
     body += '<main id="main">\n'
-    body += hero(ctx, "Zyrostyle services and guides", "Digital Marketing &amp; Content Guide",
+    body += hero(ctx, "Zyrostyle services and guides", esc(NAMES[slug]),
                  desc, crumbs, photo="digital-marketing-performance-data")
-    for i, group in enumerate(dict.fromkeys(p["group"] for p in CREATIVE_MARKETING)):
+    for i, group in enumerate(dict.fromkeys(p["group"] for p in pages)):
         links = "".join(f'<li><a href="{ctx.href(p["slug"])}">{esc(p["h1"])}</a></li>'
-                        for p in CREATIVE_MARKETING if p["group"] == group)
+                        for p in pages if p["group"] == group)
         tone = " warm" if i % 2 else ""
         body += (f'<section class="section tight{tone}"><div class="wrap">'
                  f'<h2 class="h-lg">{esc(group)}</h2><ul class="related">{links}</ul></div></section>\n')
+    if slug == CREATIVE_MARKETING_HUB:
+        body += ads_web_discovery(ctx)
     body += cta_section(ctx) + "</main>\n" + footer(ctx)
     write(ctx.slug, body, "0.9")
 
 
-def build_creative_marketing_page(page):
+def build_creative_marketing_page(page, hub=CREATIVE_MARKETING_HUB, pages=CREATIVE_MARKETING):
     ctx = Ctx(page["slug"])
     parent = page["parent"]
     title, desc = page["title"], page["tagline"]
-    crumbs = [("Home", ""), (NAMES[CREATIVE_MARKETING_HUB], CREATIVE_MARKETING_HUB),
+    crumbs = [("Home", ""), (NAMES[hub], hub),
               (page["h1"], ctx.slug)]
     if page["service"]:
         extra = service_schema(page["h1"], ctx.slug, page["group"], desc)
@@ -1635,10 +1665,22 @@ def build_creative_marketing_page(page):
     body += '<main id="main">\n'
     body += hero(ctx, esc(page["group"]), esc(page["h1"]), esc(desc), crumbs, photo=page["photo"],
                  ctas=[("Discuss Your Project", "contact", "btn-light"),
-                       ("Explore the Marketing Guide", CREATIVE_MARKETING_HUB, "btn-line")])
+                       ("Explore the Marketing Guide", hub, "btn-line")])
     body += section_html(ctx, {"type": "prose", "h2": "What to focus on",
                                "paras": [esc(page["copy"])]}, 0)
-    related = [p["slug"] for p in CREATIVE_MARKETING
+    if page.get("scope_table"):
+        body += section_html(ctx, {
+            "type": "table", "h2": "Compare marketing packages",
+            "head": ["Workstream", "What to confirm", "Cost treatment"],
+            "rows": [
+                ["Setup", "Tracking, account access and migration", "One-time fee"],
+                ["Campaign management", "Channels, review cadence and reports", "Recurring fee"],
+                ["Content production", "Formats, quantities, rights and revisions", "Included or quoted separately"],
+                ["Media", "Spending limit, payer and billing account", "Separate ad spend"],
+                ["Changes", "Extra work, renewal and cancellation terms", "Rates and notice period"],
+            ],
+        }, 1)
+    related = [p["slug"] for p in pages
                if p["slug"] != ctx.slug and p["group"] == page["group"]]
     related = ([parent] if parent else ["services"]) + related[:3]
     links = "".join(f'<li><a href="{ctx.href(slug)}">{esc(NAMES[slug])}</a></li>' for slug in related)
@@ -1672,5 +1714,8 @@ if __name__ == "__main__":
     build_creative_marketing_hub()
     for page in CREATIVE_MARKETING:
         build_creative_marketing_page(page)
+    build_creative_marketing_hub(ADS_WEB_HUB, ADS_WEB)
+    for page in ADS_WEB:
+        build_creative_marketing_page(page, ADS_WEB_HUB, ADS_WEB)
     build_meta_files()
     print(f"Built {len(PAGES)} pages + 404, sitemap.xml, robots.txt, llms.txt")
