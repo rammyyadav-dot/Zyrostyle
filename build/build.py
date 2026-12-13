@@ -96,6 +96,21 @@ with open(os.path.join(ROOT, "build/patna_marketing.json"), encoding="utf-8") as
     PATNA_CAMPAIGNS = json.load(fh)
 NAMES[PATNA_CAMPAIGNS_HUB] = "Patna & Bihar Marketing Playbooks"
 NAMES.update({page["slug"]: page["h1"] for page in PATNA_CAMPAIGNS})
+SOCIAL_PHOTOS = {slug: photos[0] for slug, photos in PAGE_PHOTOS.items() if photos[0]}
+SOCIAL_PHOTOS.update({p["slug"]: p["photo"] for p in
+                      CREATIVE_MARKETING + ADS_WEB + ECOMMERCE_CATALOG + PATNA_CAMPAIGNS})
+SOCIAL_PHOTOS.update({p["slug"]: "seo-analytics-dashboard" for p in BIHAR_SEO})
+SOCIAL_PHOTOS.update({
+    BIHAR_SEO_HUB: "seo-analytics-dashboard",
+    CREATIVE_MARKETING_HUB: "digital-marketing-performance-data",
+    ADS_WEB_HUB: "digital-marketing-performance-data",
+    ECOMMERCE_CATALOG_HUB: "retail-fashion-store",
+    PATNA_CAMPAIGNS_HUB: "digital-marketing-performance-data",
+})
+ARTICLE_SLUGS = {p["slug"] for p in LANDINGS + CLUSTER_PAGES if p.get("schema") == "article"}
+ARTICLE_SLUGS.update(p["slug"] for p in BIHAR_SEO if p["id"] > 68 or p["id"] in (4, 6, 46))
+ARTICLE_SLUGS.update(p["slug"] for p in CREATIVE_MARKETING + ADS_WEB + ECOMMERCE_CATALOG + PATNA_CAMPAIGNS
+                    if not p["service"])
 PAGES = []  # (slug, priority) for the sitemap
 
 
@@ -174,7 +189,25 @@ def org_schema():
     return org
 
 
+def metadata_title(title):
+    suffix = " | " + SITE["name"]
+    if SITE["name"].casefold() not in title.casefold() and len(title + suffix) <= 60:
+        return title + suffix
+    return title
+
+
+def campaign_metadata_description(page):
+    """Use a complete, page-specific sentence from the guide when it fits."""
+    tagline = page["tagline"]
+    for sentence in re.split(r"(?<=[.!?])\s+(?=[A-Z])", page["copy"]):
+        candidate = f"{tagline} {sentence}"
+        if len(candidate) <= 155:
+            return candidate
+    return tagline
+
+
 def page_schema(ctx, title, desc, crumbs, extra=None, faqs=None, page_type="WebPage"):
+    title = metadata_title(title)
     url = canonical(ctx.slug)
     graph = [
         org_schema(),
@@ -212,7 +245,12 @@ def service_schema(name, slug, service_type, desc):
 def head(ctx, title, desc, keywords, schema, robots="index, follow, max-image-preview:large", placename=None):
     placename = placename or f"{SITE['locality']}, {SITE['region']}, India"
     url = canonical(ctx.slug)
-    og_img = BASE + "/assets/img/og-image.png"
+    title = metadata_title(title)
+    photo = SOCIAL_PHOTOS.get(ctx.slug, SOCIAL_PHOTOS[""])
+    og_img = f"{BASE}/assets/img/social/{photo}.jpg"
+    image_alt = ALT[photo]
+    og_type = "article" if ctx.slug in ARTICLE_SLUGS else "website"
+    region = "" if placename == "India" else f'<meta name="geo.region" content="{SITE["region_code"]}">'
     search_links = f"""<link rel="canonical" href="{url}">
 <link rel="alternate" hreflang="en-IN" href="{url}">
 <link rel="alternate" hreflang="x-default" href="{url}">""" if schema else ""
@@ -230,18 +268,22 @@ def head(ctx, title, desc, keywords, schema, robots="index, follow, max-image-pr
 <meta name="author" content="{SITE['name']}">
 <meta name="ga4-measurement-id" content="{esc(SITE['ga4_measurement_id'])}">
 {search_links}
-<meta name="geo.region" content="{SITE['region_code']}">
+{region}
 <meta name="geo.placename" content="{esc(placename)}">
 <meta name="language" content="English">
 <meta name="distribution" content="global">
 <!-- Open Graph / social -->
-<meta property="og:type" content="website">
+<meta property="og:type" content="{og_type}">
 <meta property="og:locale" content="en_IN">
 <meta property="og:site_name" content="{SITE['name']}">
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 {social_url}
 <meta property="og:image" content="{og_img}">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="{esc(image_alt)}">
 <meta property="business:contact_data:locality" content="{SITE['locality']}">
 <meta property="business:contact_data:region" content="{SITE['region']}">
 <meta property="business:contact_data:country_name" content="India">
@@ -249,6 +291,7 @@ def head(ctx, title, desc, keywords, schema, robots="index, follow, max-image-pr
 <meta name="twitter:title" content="{esc(title)}">
 <meta name="twitter:description" content="{esc(desc)}">
 <meta name="twitter:image" content="{og_img}">
+<meta name="twitter:image:alt" content="{esc(image_alt)}">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="{ctx.asset('img/favicon.svg')}" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1626,7 +1669,8 @@ def build_bihar_seo_page(page):
                  "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID},
                  "mainEntityOfPage": canonical(ctx.slug)}
     placename = f"{city}, Bihar, India" if city else ("Bihar, India" if "Bihar" in title else None)
-    body = head(ctx, title, desc, page["primary"], page_schema(ctx, title, desc, crumbs, [extra]),
+    meta_desc = campaign_metadata_description(page)
+    body = head(ctx, title, meta_desc, page["primary"], page_schema(ctx, title, meta_desc, crumbs, [extra]),
                 placename=placename) + nav(ctx)
     body += '<main id="main">\n'
     body += hero(ctx, esc(page["group"]), esc(page["h1"]), esc(desc), crumbs,
@@ -1728,8 +1772,9 @@ def build_creative_marketing_page(page, hub=CREATIVE_MARKETING_HUB, pages=CREATI
                  "headline": page["h1"], "description": desc,
                  "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID},
                  "mainEntityOfPage": canonical(ctx.slug)}
-    schema = page_schema(ctx, title, desc, crumbs, [extra])
-    body = head(ctx, title, desc, page["primary"], schema, placename=page["place"]) + nav(ctx)
+    meta_desc = campaign_metadata_description(page)
+    schema = page_schema(ctx, title, meta_desc, crumbs, [extra])
+    body = head(ctx, title, meta_desc, page["primary"], schema, placename=page["place"]) + nav(ctx)
     body += '<main id="main">\n'
     body += hero(ctx, esc(page["group"]), esc(page["h1"]), esc(desc), crumbs, photo=page["photo"],
                  ctas=[("Discuss Your Project", "contact", "btn-light"),

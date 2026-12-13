@@ -19,7 +19,7 @@ class Page(HTMLParser):
         if tag == 'title' or tag == 'script' and a.get('type') == 'application/ld+json':
             self.mode = tag; self.buf = ''
         if tag == 'h1': self.h1 += 1
-        if tag == 'meta': self.meta[a.get('name')] = a.get('content')
+        if tag == 'meta': self.meta[a.get('name') or a.get('property')] = a.get('content')
         if tag == 'link' and a.get('rel') == 'canonical': self.canonical.append(a.get('href'))
         if tag in ('a', 'script', 'img'): self.links.append(a.get('href', a.get('src', '')))
     def handle_data(self, data):
@@ -42,6 +42,20 @@ def check():
             assert p.canonical == [BASE + '/' + slug] and p.json, file
             assert 'noindex' not in p.meta.get('robots', '').lower(), file
         assert p.h1 == 1 and p.title and p.meta.get('description'), file
+        for prefix in ("og", "twitter"):
+            assert p.meta[f"{prefix}:title"] == p.title, file
+            assert p.meta[f"{prefix}:description"] == p.meta["description"], file
+            assert p.meta[f"{prefix}:image:alt"], file
+        assert p.meta["og:image"] == p.meta["twitter:image"], file
+        image = urlsplit(p.meta["og:image"])
+        assert image.scheme == "https" and image.netloc == urlsplit(BASE).netloc, file
+        assert image.path.startswith("/assets/img/social/"), file
+        assert (ROOT / image.path.lstrip("/")).is_file(), (file, image.path)
+        assert p.meta["og:image:type"] == "image/jpeg", file
+        assert (p.meta["og:image:width"], p.meta["og:image:height"]) == ("1200", "630"), file
+        assert p.meta["og:type"] in ("website", "article"), file
+        assert p.meta.get("og:url") == (p.canonical[0] if p.canonical else None), file
+        assert p.meta["twitter:card"] == "summary_large_image", file
         assert 'https://www.zyrostyle.com' not in s, file
         assert 'award-winning' not in s.lower(), file
         assert s.count('js/measurement.js') == 1, file
