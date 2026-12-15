@@ -302,7 +302,8 @@ from enrichment_3 import ENRICH_3  # noqa: E402
 from enrichment_4 import ENRICH_4  # noqa: E402
 from enrichment_5 import ENRICH_5  # noqa: E402
 from enrichment_6 import ENRICH_6  # noqa: E402
+from enrichment_7 import ENRICH_7  # noqa: E402
 
-_batches = [ENRICH, ENRICH_2, ENRICH_3, ENRICH_4, ENRICH_5, ENRICH_6]
+_batches = [ENRICH, ENRICH_2, ENRICH_3, ENRICH_4, ENRICH_5, ENRICH_6, ENRICH_7]
 assert sum(len(b) for b in _batches) == len(set().union(*_batches)), "duplicate enrichment slugs"
 ENRICH = {k: v for b in _batches for k, v in b.items()}
