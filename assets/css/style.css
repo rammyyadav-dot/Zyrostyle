@@ -1006,3 +1006,43 @@ body.home .nav-links .mega-foot a { color: var(--gold); }
 .consent p { flex: 1 1 100%; margin: 0; font-size: 14px; }
 .consent .btn { width: auto; }
 .consent .btn-line { color: #000; border-color: #000; }
+
+/* ── Mobile UX: touch targets, readable type, dynamic viewport ───────────────
+   Appended last so it overrides earlier rules at equal specificity. Applies to
+   narrow screens and to any touch-first device. */
+a, button, summary { touch-action: manipulation; }
+
+@media (max-width: 960px), (pointer: coarse) {
+  /* Touch targets: at least 44 x 44 CSS px */
+  .nav-toggle { min-width: 44px; min-height: 44px; }
+  .nav-logo { display: inline-flex; align-items: center; min-height: 44px; }
+  .btn, .btn-sm { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
+  .link-arrow, .studio-cta { min-height: 44px; display: inline-flex; align-items: center; }
+  .related a { min-height: 44px; display: inline-flex; align-items: center; }
+  .footer-links { gap: 0; }
+  .footer-links a { display: inline-flex; align-items: center; min-height: 44px; }
+  .footer-bottom a { display: inline-flex; align-items: center; min-height: 44px; }
+  .faq summary, details > summary { min-height: 44px; }
+  .field input, .field select, .field textarea { min-height: 44px; }
+  .nav-links .mega-col li a, .nav-links .mega-h, .nav-links .mega-foot a { display: flex; align-items: center; min-height: 44px; }
+  h3 > a, h2 > a { display: inline-block; padding-block: 8px; }
+  .data-table a { display: inline-block; padding-block: 10px; }
+  .contact-aside dd a { display: inline-block; padding-block: 10px; }
+
+  /* Readable type: nothing below 12px */
+  .label, .field label, .footer-title, .footer-bottom, .process-step .n, .data-table thead th,
+  .strip.facts span, .curriculum .n, .hs-copy .num, .bm-heading, .bw-vert, .bw-card-number,
+  .studio-label, .studio-format-link, .contact-aside dt, .btn-sm { font-size: 12px; }
+  .studio-format-index { font-size: 12px; }
+}
+
+/* Tall mobile browser chrome: use the dynamic viewport where supported */
+@supports (height: 100dvh) {
+  @media (max-width: 960px) { .nav-menu { max-height: calc(100dvh - 70px); } }
+  .hs.pinned .hs-sticky { height: 100dvh; }
+}
+
+/* Keep floating widgets clear of the iPhone home indicator */
+@supports (padding: env(safe-area-inset-bottom)) {
+  .wa { bottom: calc(22px + env(safe-area-inset-bottom)); }
+}
