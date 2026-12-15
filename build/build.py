@@ -19,6 +19,7 @@ from priority_pages import PRIORITY_PAGES
 from clusters_a import SEO_PAGES, SMM_PAGES
 from clusters_b import CREATION_PAGES, NICHE_PAGES, STRATEGY_PAGES
 from landing_content import COURSE, COURSE_MODULES, LANDINGS, PACKAGES
+from enrichment import ENRICH
 from content import (AI_SEARCH, AREAS, BIHAR_CITIES, HOME_FAQS, INDUSTRIES, PATNA_AREAS,
                      PILLARS, PROCESS, SERVICES, SITE, TICKER, WHY)
 
@@ -1670,7 +1671,9 @@ def build_bihar_seo_page(page):
                  "mainEntityOfPage": canonical(ctx.slug)}
     placename = f"{city}, Bihar, India" if city else ("Bihar, India" if "Bihar" in title else None)
     meta_desc = campaign_metadata_description(page)
-    body = head(ctx, title, meta_desc, page["primary"], page_schema(ctx, title, meta_desc, crumbs, [extra]),
+    enrich = ENRICH.get(ctx.slug)
+    body = head(ctx, title, meta_desc, page["primary"],
+                page_schema(ctx, title, meta_desc, crumbs, [extra], faqs=enrich[2] if enrich else None),
                 placename=placename) + nav(ctx)
     body += '<main id="main">\n'
     body += hero(ctx, esc(page["group"]), esc(page["h1"]), esc(desc), crumbs,
@@ -1678,6 +1681,10 @@ def build_bihar_seo_page(page):
                        ("Browse Bihar SEO Topics", BIHAR_SEO_HUB, "btn-line")])
     body += section_html(ctx, {"type": "prose", "h2": "What to focus on",
                                "paras": [esc(page["copy"])]}, 0)
+    if enrich:
+        body += section_html(ctx, {"type": "prose", "h2": esc(enrich[0]),
+                                   "paras": [esc(t) for t in enrich[1]]}, 1)
+        body += faq_section(enrich[2], title=f"{esc(page['h1'])} — <em>questions answered.</em>")
     body += bihar_seo_links(ctx, group=page["group"])
     body += cta_section(ctx, title="Discuss your <em>SEO priorities.</em>",
                         text="Tell us which customers you want to reach and what you want them to do after they find you.")
@@ -1773,7 +1780,8 @@ def build_creative_marketing_page(page, hub=CREATIVE_MARKETING_HUB, pages=CREATI
                  "author": {"@id": ORG_ID}, "publisher": {"@id": ORG_ID},
                  "mainEntityOfPage": canonical(ctx.slug)}
     meta_desc = campaign_metadata_description(page)
-    schema = page_schema(ctx, title, meta_desc, crumbs, [extra])
+    enrich = ENRICH.get(ctx.slug)
+    schema = page_schema(ctx, title, meta_desc, crumbs, [extra], faqs=enrich[2] if enrich else None)
     body = head(ctx, title, meta_desc, page["primary"], schema, placename=page["place"]) + nav(ctx)
     body += '<main id="main">\n'
     body += hero(ctx, esc(page["group"]), esc(page["h1"]), esc(desc), crumbs, photo=page["photo"],
@@ -1781,6 +1789,9 @@ def build_creative_marketing_page(page, hub=CREATIVE_MARKETING_HUB, pages=CREATI
                        ("Explore the Marketing Guide", hub, "btn-line")])
     body += section_html(ctx, {"type": "prose", "h2": "What to focus on",
                                "paras": [esc(page["copy"])]}, 0)
+    if enrich:
+        body += section_html(ctx, {"type": "prose", "h2": esc(enrich[0]),
+                                   "paras": [esc(t) for t in enrich[1]]}, 1)
     if page.get("scope_table"):
         body += section_html(ctx, {
             "type": "table", "h2": "Compare marketing packages",
@@ -1810,6 +1821,8 @@ def build_creative_marketing_page(page, hub=CREATIVE_MARKETING_HUB, pages=CREATI
         body += f'<section class="section tight"><div class="wrap"><h2 class="h-lg">Platform documentation</h2><ul class="related">{citations}</ul></div></section>\n'
     if ctx.slug == "ecommerce-website-design-and-marketing":
         body += ecommerce_catalog_discovery(ctx)
+    if enrich:
+        body += faq_section(enrich[2], title=f"{esc(page['h1'])} — <em>questions answered.</em>")
     related = [p["slug"] for p in pages
                if p["slug"] != ctx.slug and p["group"] == page["group"]]
     related = ([parent] if parent else ["services"]) + related[:3]
