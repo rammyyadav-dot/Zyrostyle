@@ -298,6 +298,8 @@ ENRICH = {
 
 
 from enrichment_2 import ENRICH_2  # noqa: E402
+from enrichment_3 import ENRICH_3  # noqa: E402
 
-assert not set(ENRICH) & set(ENRICH_2), "duplicate enrichment slugs"
+assert not (set(ENRICH) & set(ENRICH_2)) and not (set(ENRICH) & set(ENRICH_3)) and not (set(ENRICH_2) & set(ENRICH_3)), "duplicate enrichment slugs"
 ENRICH.update(ENRICH_2)
+ENRICH.update(ENRICH_3)
