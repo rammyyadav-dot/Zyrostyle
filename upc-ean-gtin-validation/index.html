@@ -241,6 +241,36 @@
    ]
   },
   {
+   "@type": "FAQPage",
+   "@id": "https://zyrostyle.com/upc-ean-gtin-validation/#faq",
+   "mainEntity": [
+    {
+     "@type": "Question",
+     "name": "Why do leading zeroes matter?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Spreadsheets often drop them, which turns a valid code into an invalid one."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "Can the same GTIN be used for different packs?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "No. Each distinct trade item and pack size needs its own."
+     }
+    },
+    {
+     "@type": "Question",
+     "name": "What if a product has no GTIN?",
+     "acceptedAnswer": {
+      "@type": "Answer",
+      "text": "Check the channel's exemption process and keep evidence."
+     }
+    }
+   ]
+  },
+  {
    "@type": "Service",
    "@id": "https://zyrostyle.com/upc-ean-gtin-validation/#service",
    "name": "UPC, EAN & GTIN Validation",
@@ -296,7 +326,15 @@
 </section>
 <section class="section "><div class="wrap grid-2">
 <div class="reveal"><span class="label"></span><h2 class="h-lg">What to focus on</h2></div><div class="prose reveal"><p>Preserve leading zeroes, verify expected length and checksum, and reconcile each identifier with its exact trade item and pack size. Resolve records that do not match the source registry or supplier documentation.</p></div></div></section>
+<section class="section warm"><div class="wrap grid-2">
+<div class="reveal"><span class="label"></span><h2 class="h-lg">Identifiers checked before they cause rejections</h2></div><div class="prose reveal"><p>Preserve leading zeroes, verify expected length and checksum, and reconcile each identifier with its exact trade item and pack size. Resolve records that cannot be matched before upload.</p><p>A validation log shows what was checked and what needs the supplier&#x27;s confirmation.</p></div></div></section>
 <section class="section tight"><div class="wrap"><h2 class="h-lg">Platform documentation</h2><ul class="related"><li><a href="https://support.gs1.org/support/solutions/articles/43000734070/">Verify a GTIN with GS1</a></li></ul></div></section>
+<section class="section warm" id="faq">
+  <div class="wrap">
+    <div class="section-head single reveal"><div><span class="label">FAQ</span><h2 class="h-lg">UPC, EAN &amp; GTIN Validation — <em>questions answered.</em></h2></div></div>
+    <div class="faq reveal"><details><summary>Why do leading zeroes matter?</summary><div class="answer"><p>Spreadsheets often drop them, which turns a valid code into an invalid one.</p></div></details><details><summary>Can the same GTIN be used for different packs?</summary><div class="answer"><p>No. Each distinct trade item and pack size needs its own.</p></div></details><details><summary>What if a product has no GTIN?</summary><div class="answer"><p>Check the channel&#x27;s exemption process and keep evidence.</p></div></details></div>
+  </div>
+</section>
 <section class="section tight"><div class="wrap"><h2 class="h-lg">Related services and guides</h2><ul class="related"><li><a href="../ecommerce-website-design-and-marketing/">Ecommerce Website Design and Marketing</a></li><li><a href="../e-commerce-product-listing-services/">E-Commerce Product Listing Services</a></li><li><a href="../product-catalog-rollout-in-india/">Product Catalog Rollout in India</a></li><li><a href="../product-upload-readiness-review/">Product Upload Readiness Review</a></li></ul></div></section>
 <section class="section dark cta-band">
   <div class="wrap grid-2">
