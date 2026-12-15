@@ -1684,6 +1684,9 @@ def build_bihar_seo_page(page):
     if enrich:
         body += section_html(ctx, {"type": "prose", "h2": esc(enrich[0]),
                                    "paras": [esc(t) for t in enrich[1]]}, 1)
+        if len(enrich) > 3:
+            body += section_html(ctx, {"type": "checklist", "h2": "Step-by-step checklist",
+                                       "items": [esc(t) for t in enrich[3]]}, 2)
         body += faq_section(enrich[2], title=f"{esc(page['h1'])} — <em>questions answered.</em>")
     body += bihar_seo_links(ctx, group=page["group"])
     body += cta_section(ctx, title="Discuss your <em>SEO priorities.</em>",
@@ -1792,6 +1795,9 @@ def build_creative_marketing_page(page, hub=CREATIVE_MARKETING_HUB, pages=CREATI
     if enrich:
         body += section_html(ctx, {"type": "prose", "h2": esc(enrich[0]),
                                    "paras": [esc(t) for t in enrich[1]]}, 1)
+        if len(enrich) > 3:
+            body += section_html(ctx, {"type": "checklist", "h2": "Step-by-step checklist",
+                                       "items": [esc(t) for t in enrich[3]]}, 2)
     if page.get("scope_table"):
         body += section_html(ctx, {
             "type": "table", "h2": "Compare marketing packages",
