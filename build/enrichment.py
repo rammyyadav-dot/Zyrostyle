@@ -295,3 +295,9 @@ ENRICH = {
          ("How long until a fixed listing returns?", "It depends on the marketplace's review process."),
          ("Can suppression be prevented?", "Validation checks before upload and regular audits reduce the risk.")]),
 }
+
+
+from enrichment_2 import ENRICH_2  # noqa: E402
+
+assert not set(ENRICH) & set(ENRICH_2), "duplicate enrichment slugs"
+ENRICH.update(ENRICH_2)
